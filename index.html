@@ -1882,8 +1882,9 @@ function paintBadge(){
 }
 
 async function load(){
-  var r=await Promise.all([ sb.from('kc_threads').select('*'), sb.from('kc_thread_members').select('*'), sb.from('kc_messages').select('*').order('created_at',{ascending:true}).limit(600) ]);
+  var r=await Promise.all([ sb.from('kc_threads').select('*'), sb.from('kc_thread_members').select('*'), sb.from('kc_messages').select('*').order('created_at',{ascending:true}).limit(600), sb.from('kc_profiles').select('*') ]);
   THREADS=r[0].data||[]; MEMBERS=r[1].data||[]; MSGS=r[2].data||[];
+  if(r[3] && r[3].data){ r[3].data.forEach(function(p){ PROFS[p.id]=p; }); }
   var have={}; THREADS.forEach(function(t){ have[t.key]=t; });
   var missing=GROUPS.filter(function(g){ return !have[g.k]; });
   if(missing.length){
@@ -2029,6 +2030,8 @@ function hook(){
       var dup=false; MSGS.forEach(function(x){ if(x.id===m.id) dup=true; });
       if(dup) return;
       MSGS.push(m);
+      var known=false; THREADS.forEach(function(t){ if(t.id===m.thread_id) known=true; });
+      if(!known){ load(); return; }
       if(CUR===m.thread_id){ paintChat(); }
       paintBadge(); if(document.getElementById('msgList')) renderList();
       if(CUR!==m.thread_id && m.sender!==ME.id){ try{ if(typeof beep==='function') beep(); }catch(e){} }
@@ -2038,6 +2041,31 @@ function hook(){
   setTimeout(function(){ if(ME && !READY) load(); },4000);
 }
 if(document.readyState==='complete'||document.readyState==='interactive') setTimeout(hook,600); else document.addEventListener('DOMContentLoaded',function(){ setTimeout(hook,600); });
+})();
+</script><script id="kcbuild">
+(function(){
+var BUILD = '2026-12-10a';
+function show(){
+  if(document.getElementById('kcbanner')) return;
+  var b=document.createElement('div');
+  b.id='kcbanner';
+  b.style.cssText='position:fixed;inset-inline:0;top:0;z-index:300;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 14px;background:linear-gradient(100deg,#D71920,#B3001F);color:#fff;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25)';
+  b.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg><span>فيه تحديث جديد — اضغط للتحديث</span>';
+  b.onclick=function(){ location.href = location.pathname + '?u=' + Date.now(); };
+  document.body.appendChild(b);
+}
+async function check(){
+  try{
+    var r = await fetch('v.txt?t=' + Date.now(), {cache:'no-store'});
+    if(!r.ok) return;
+    var tx = await r.text();
+    var v = tx.trim();
+    if(v && v !== BUILD) show();
+  }catch(e){}
+}
+setTimeout(check, 2500);
+setInterval(check, 120000);
+document.addEventListener('visibilitychange', function(){ if(!document.hidden) check(); });
 })();
 </script></body>
 </html>
