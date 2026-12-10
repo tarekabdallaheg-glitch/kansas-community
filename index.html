@@ -2131,9 +2131,18 @@ async function kcRun(q){
   var safe=q.replace(/[,()%*]/g,' ').trim();
   var rows=[];
   try{
-    var pr=await sb.from('kc_posts').select('id,body,author,created_at').ilike('body','%'+q+'%').limit(10);
+    var feed=document.getElementById('s-feed');
+    var cards=feed?Array.prototype.slice.call(feed.querySelectorAll('.card')):[];
+    cards.forEach(function(c){
+      if(c.classList.contains('composer')) return;
+      var tx=(c.innerText||'').replace(/\s+/g,' ').trim();
+      if(tx.indexOf(q)>-1){ rows.push({k:'بوست', t:tx.slice(0,90), act:function(){ closeSearch(); try{ go('s-feed'); c.scrollIntoView({block:'center'}); }catch(e){} }}); }
+    });
+    var pr=await sb.from('kc_posts').select('id,body,author,created_at').ilike('body','%'+q+'%').limit(8);
     (pr.data||[]).forEach(function(p){
-      rows.push({k:'بوست', t:(p.body||'').slice(0,90), act:function(){ closeSearch(); try{ go('s-feed'); }catch(e){} }});
+      var bd=(p.body||'').trim(); if(!bd) return;
+      if(rows.some(function(r){ return r.t.indexOf(bd.slice(0,40))>-1; })) return;
+      rows.push({k:'بوست', t:bd.slice(0,90), act:function(){ closeSearch(); try{ go('s-feed'); }catch(e){} }});
     });
   }catch(e){}
   if(safe.length>1){
@@ -2266,6 +2275,16 @@ function trackQuiz(tid){
     o.querySelector('#kcqx').addEventListener('click', function(){ o.classList.remove('on'); });
   }
   o.querySelector('#kcqttl').textContent='اختبار '+(t.name||'المسار');
+  try{
+    var card=null, cs=document.querySelectorAll('#s-track .card');
+    for(var ci=0;ci<cs.length;ci++){ if((cs[ci].textContent||'').indexOf('اختبار المسار')>-1){ card=cs[ci]; break; } }
+    if(card){
+      var tw=document.createTreeWalker(card, NodeFilter.SHOW_TEXT, null, false), nn;
+      while((nn=tw.nextNode())){
+        if(/[٠-٩0-9]+\s*أسئلة/.test(nn.nodeValue||'')){ nn.nodeValue=(nn.nodeValue||'').replace(/[٠-٩0-9]+\s*أسئلة/, ar(qs.length)+' أسئلة'); break; }
+      }
+    }
+  }catch(e9){}
   var body=o.querySelector('#kcqb');
   var idx=0, right=0;
   function draw(){
@@ -2329,8 +2348,8 @@ function fixText(){
     if(sc){
       Array.prototype.slice.call(sc.querySelectorAll('.t2')).forEach(function(e){
         var tx=(e.textContent||'').trim();
-        if(tx.indexOf('أوبن')<0 && tx.indexOf('بيتوين')<0){
-          e.textContent='أوبن • بيتوين • كلوز — '+tx;
+        if(tx.indexOf('أسماء')<0){
+          e.textContent='أوبن • بيتوين • كلوز — الأسماء بيحطها مسؤول الفرع';
         }
       });
     }
@@ -2355,7 +2374,7 @@ window.kcOpenSearch=openSearch; window.kcTrackQuiz=trackQuiz;
 })();
 </script><script id="kcbuild">
 (function(){
-var BUILD = '2026-12-10M';
+var BUILD = '2026-12-10N';
 function show(){
   if(document.getElementById('kcbanner')) return;
   var b=document.createElement('div');
