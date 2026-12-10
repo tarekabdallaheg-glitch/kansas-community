@@ -405,7 +405,8 @@ async function afterAuth(){
   ME = pr.data;
   applyLogo(); normIcons();
   if (ME.theme) applyTheme(ME.theme);
-  await loadAll();
+  kcSkeletons();
+  try { await loadAll(); } catch (e) { console.error('loadAll', e); kcLoadFail(); return; }
   await loadProgress();
   mergeLegacyProgress();
   paintMe();
@@ -493,6 +494,8 @@ async function loadAll(){
     sb.from('kc_likes').select('*'),
     sb.from('kc_tasks').select('*').order('id')
   ]);
+  const bad = [p, po, c, l, t].find(function(x){ return x && x.error; });
+  if (bad) throw bad.error;
   PROFS = {}; (p.data || []).forEach(x => PROFS[x.id] = x);
   if (ME && !PROFS[ME.id]) PROFS[ME.id] = ME;
   POSTS = po.data || [];
@@ -710,10 +713,17 @@ async function publish(){
   const el = document.getElementById('cp-text');
   const body = (el.value || '').trim();
   if (body.length < 2) { toast('اكتب حاجة الأول'); return; }
-  const { error } = await sb.from('kc_posts').insert({ author: ME.id, body: body, kind: 'post' });
+  const ins = await sb.from('kc_posts').insert({ author: ME.id, body: body, kind: 'post' }).select();
+  const error = ins.error;
   if (error) { console.error(error); toast('مش عارف ينشر — جرّب تاني'); return; }
+  const newId = ins.data && ins.data[0] ? ins.data[0].id : null;
   el.value = ''; await refreshPosts(); await notifyMentions(body);
-  toast('اتنشر على الحائط');
+  kcToastUndo('اتنشر على الحائط', async function(){
+    if (!newId) { toast('مش عارف يتراجع'); return; }
+    const d = await sb.from('kc_posts').delete().eq('id', newId);
+    if (d.error) { toast('مش عارف يتراجع'); return; }
+    await refreshPosts(); toast('اتشال');
+  });
   buzz();
 }
 
@@ -2152,4 +2162,53 @@ function ensureThemeUI(){
     var el = document.getElementById('theme-sel');
     if (el) { el.value = document.documentElement.getAttribute('data-theme') || 'default'; }
   }catch(e){}
+}
+
+/* ===== v5: skeletons, retry state, undo snackbar ===== */
+function kcSkelPost(){
+  return '<div class="card kcsk" style="margin:0 16px 12px">'
+    + '<div class="sk-h"><div class="sk-av"></div><div style="flex:1"><div class="sk-l w40"></div><div class="sk-l w25 sm"></div></div></div>'
+    + '<div class="sk-l w90"></div><div class="sk-l w75"></div><div class="sk-img"></div>'
+    + '</div>';
+}
+function kcSkeletons(){
+  try {
+    var f = document.getElementById('feedList');
+    if (f && !f.dataset.painted) { f.innerHTML = kcSkelPost()+kcSkelPost()+kcSkelPost(); }
+    var t = document.getElementById('taskList');
+    if (t) {
+      var rows='';
+      for (var i=0;i<4;i++) { rows += '<div class="card kcsk" style="margin:0 0 10px"><div class="sk-l w60"></div><div class="sk-l w90"></div><div class="sk-btn"></div></div>'; }
+      t.innerHTML = rows;
+    }
+  } catch(e){}
+}
+function kcLoadFail(){
+  try {
+    var f = document.getElementById('feedList');
+    if (f) { f.innerHTML = '<div class="card" style="margin:0 16px"><div class="empty">'
+      + '<div class="t">مش عارفين نجيب البيانات</div>'
+      + '<div class="s">النت فصل أو السيرفر مش بيرد. جرّب تاني.</div>'
+      + '<button class="btnretry" onclick="kcRetry()">جرّب تاني</button></div></div>'; }
+    var t = document.getElementById('taskList');
+    if (t) { t.innerHTML = '<div class="card"><div class="empty"><div class="t">مش عارفين نجيب المهام</div>'
+      + '<div class="s">جرّب تاني بعد لحظة.</div><button class="btnretry" onclick="kcRetry()">جرّب تاني</button></div></div>'; }
+  } catch(e){}
+}
+async function kcRetry(){
+  kcSkeletons();
+  try { await afterAuth(); } catch (e) { console.error(e); kcLoadFail(); }
+}
+function kcToastUndo(msg, undoFn){
+  var el = document.getElementById('kcUndo');
+  if (!el) { el = document.createElement('div'); el.id='kcUndo'; document.body.appendChild(el); }
+  el.innerHTML = '<span class="m"></span><button type="button">تراجع</button>';
+  el.querySelector('.m').textContent = msg;
+  el.classList.add('on');
+  clearTimeout(el._t);
+  el._t = setTimeout(function(){ el.classList.remove('on'); }, 5000);
+  el.querySelector('button').onclick = async function(){
+    el.classList.remove('on'); clearTimeout(el._t);
+    try { await undoFn(); } catch(e){ console.error(e); toast('مش عارف يتراجع'); }
+  };
 }
