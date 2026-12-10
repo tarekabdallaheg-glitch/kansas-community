@@ -524,6 +524,10 @@ html[data-theme="graphic"] .sched-add button{border:3px solid #141414!important;
 .sp-s{font-size:12.5px;color:var(--muted);text-align:center;max-width:250px;line-height:1.7}
 @keyframes spIn{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:none}}
 @keyframes spPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+
+body.login-mode .screen,#s-login.screen,#s-setpass.screen{padding-bottom:0!important}
+body.login-mode{overflow:hidden;height:100dvh;position:fixed;width:100%}
+#s-login .pin,#s-setpass .pin{height:100dvh;min-height:100dvh;justify-content:space-between;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
