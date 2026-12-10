@@ -841,3 +841,20 @@ input,textarea,select{font-size:16px!important}
 #kcOnb .dots i.on{background:#D71920;width:18px;border-radius:4px}
 #kcOnb button{width:100%;min-height:48px;border:0;border-radius:14px;background:#D71920;color:#fff;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer}
 #kcOnb button.ghost{background:transparent;color:#6B7280;min-height:40px;font-size:13px;font-weight:600;margin-top:4px}
+
+/* ===== v5: skeletons + retry + undo ===== */
+.kcsk{overflow:hidden}
+.sk-h{display:flex;align-items:center;gap:10px;padding:14px 14px 8px}
+.sk-av{width:40px;height:40px;border-radius:14px;background:#EDECEA;flex:0 0 auto}
+.sk-l{height:11px;border-radius:6px;background:#EDECEA;margin:8px 14px}
+.sk-l.sm{height:9px;margin:6px 0}
+.sk-l.w90{width:90%}.sk-l.w75{width:75%}.sk-l.w60{width:60%}.sk-l.w40{width:40%}.sk-l.w25{width:25%}
+.sk-img{height:150px;background:#F1F0EE;margin:10px 0 0}
+.sk-btn{height:34px;width:110px;border-radius:10px;background:#EDECEA;margin:10px 14px 14px}
+.kcsk .sk-l,.kcsk .sk-av,.kcsk .sk-img,.kcsk .sk-btn{animation:kcsh 1.1s ease-in-out infinite alternate}
+@keyframes kcsh{from{opacity:.55}to{opacity:1}}
+.btnretry{min-height:44px;padding:0 22px;margin-top:12px;border:0;border-radius:12px;background:#D71920;color:#fff;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}
+#kcUndo{position:fixed;left:12px;right:12px;bottom:78px;max-width:420px;margin:0 auto;background:#1E2024;color:#fff;border-radius:14px;padding:10px 10px 10px 16px;display:none;align-items:center;gap:10px;z-index:210;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+#kcUndo.on{display:flex}
+#kcUndo .m{flex:1;font-size:13.5px;font-weight:600}
+#kcUndo button{min-height:40px;padding:0 16px;border:0;border-radius:10px;background:#FFBF00;color:#14161A;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
