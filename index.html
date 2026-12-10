@@ -1864,11 +1864,11 @@ function kcSaveProgress(tid, val){
 }
 function kcLoadProgress(){
   try{
-    if(typeof ME!=='undefined' && ME && ME.progress){
-      var P=kcProg();
-      if(P){ for(var k in ME.progress){ if(Object.prototype.hasOwnProperty.call(ME.progress,k)) P[k]=ME.progress[k]; } }
-    }
-  }catch(e){}
+    var P=kcProg(); if(!P) return;
+    var src=(typeof ME!=='undefined' && ME && ME.progress) ? ME.progress : {};
+    for(var i=0;i<TRACKS.length;i++){ var tid=TRACKS[i].id; P[tid]= src[tid] ? src[tid] : 0; }
+    try{ if(document.getElementById('trainHome') && typeof renderTrain==='function') renderTrain(); }catch(e){}
+  }catch(e2){}
 }
 setTimeout(kcLoadProgress, 2500);
 setTimeout(kcLoadProgress, 6000);
@@ -2097,7 +2097,7 @@ if(document.readyState==='complete'||document.readyState==='interactive') setTim
 })();
 </script><script id="kcbuild">
 (function(){
-var BUILD = '2026-12-10j';
+var BUILD = '2026-12-10k';
 function show(){
   if(document.getElementById('kcbanner')) return;
   var b=document.createElement('div');
