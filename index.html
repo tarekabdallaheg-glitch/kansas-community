@@ -1831,7 +1831,7 @@ var GROUPS=[{k:'g:open',n:'وردية أوبن',c:'#FFBF00'},{k:'g:between',n:'�
 function ar(n){ try{ return arNum(n); }catch(e){ return ''+n; } }
 function es(s){ try{ return esc(s||''); }catch(e){ return (s||'').replace(/[<>&]/g,''); } }
 function ini(n){ try{ return initials(n); }catch(e){ return (n||'?').slice(0,1); } }
-function tm(ts){ var d=new Date(ts), h=d.getHours(), m=d.getMinutes(), ap=h<12?'ص':'م', hh=h%12; if(hh===0) hh=12; return ar(hh)+':'+(m<10?'0'+m:m)+' '+ap; }
+function tm(ts){ var d=new Date(ts), h=d.getHours(), m=d.getMinutes(), ap=h<12?'ص':'م', hh=h%12; if(hh===0) hh=12; var mm=(m<10?'0'+m:''+m); return ar(hh)+':'+ar(mm)+' '+ap; }
 function who(id){ try{ var p=PROFS[id]; return p?p.name:'عضو'; }catch(e){ return 'عضو'; } }
 function myRead(tid){ for(var i=0;i<MEMBERS.length;i++){ var m=MEMBERS[i]; if(m.thread_id===tid && m.user_id===ME.id) return m.last_read; } return null; }
 function msgsOf(tid){ return MSGS.filter(function(m){ return m.thread_id===tid; }); }
@@ -1938,6 +1938,7 @@ async function send(){
   var res=await sb.from('kc_messages').insert({thread_id:CUR,sender:ME.id,body:body}).select();
   if(res.error){ console.error(res.error); MSGS=MSGS.filter(function(m){ return m.id!==tmp.id; }); paintChat(); try{toast('الرسالة مبعتتش — جرّب تاني');}catch(e){} return; }
   if(res.data&&res.data[0]){ MSGS=MSGS.filter(function(m){ return m.id!==tmp.id; }); MSGS.push(res.data[0]); paintChat(); }
+  if(document.getElementById('msgList')) renderList();
   try{ if(typeof beep==='function') beep(); }catch(e){}
 }
 
@@ -2014,7 +2015,7 @@ if(document.readyState==='complete'||document.readyState==='interactive') setTim
 })();
 </script><script id="kcbuild">
 (function(){
-var BUILD = '2026-12-10c';
+var BUILD = '2026-12-10d';
 function show(){
   if(document.getElementById('kcbanner')) return;
   var b=document.createElement('div');
