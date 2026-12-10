@@ -2369,13 +2369,40 @@ function fixText(){
     }
   }catch(e){}
 }
-setInterval(function(){ try{ pruneTools(); fixText(); }catch(e){} }, 900);
+function lum(c){
+  var m=/rgba?\(([^)]+)\)/.exec(c||''); if(!m) return -1;
+  var p=m[1].split(',').map(function(x){ return parseFloat(x); });
+  if(p.length>3 && p[3]===0) return -1;
+  var f=function(v){ v=v/255; return v<=0.03928? v/12.92 : Math.pow((v+0.055)/1.055,2.4); };
+  return 0.2126*f(p[0])+0.7152*f(p[1])+0.0722*f(p[2]);
+}
+function darkFix(){
+  try{
+    if((document.documentElement.getAttribute('data-theme')||'')!=='future') return;
+    var scr=document.querySelector('.screen.on'); if(!scr) return;
+    var all=scr.querySelectorAll('*');
+    for(var i=0;i<all.length;i++){
+      var e=all[i], tg=e.tagName;
+      if(tg==='IMG'||tg==='SVG'||tg==='PATH'||tg==='CIRCLE'||tg==='RECT'||tg==='LINE'||tg==='POLYLINE') continue;
+      if((e.textContent||'').trim().length===0 && e.children.length===0) continue;
+      var cs=getComputedStyle(e);
+      if(cs.backgroundImage && cs.backgroundImage!=='none') continue;
+      var L=lum(cs.backgroundColor);
+      if(L>0.55){
+        e.style.setProperty('background','#1B1F26','important');
+        if(L>0.55 && lum(cs.color)>0.5) e.style.setProperty('color','#EDEAE6','important');
+        if(lum(cs.color)>0.6) e.style.setProperty('color','#EDEAE6','important');
+      }
+    }
+  }catch(e1){}
+}
+setInterval(function(){ try{ pruneTools(); fixText(); darkFix(); }catch(e){} }, 900);
 setTimeout(function(){ try{ pruneTools(); fixText(); }catch(e){} }, 1200);
 window.kcOpenSearch=openSearch; window.kcTrackQuiz=trackQuiz;
 })();
 </script><script id="kcbuild">
 (function(){
-var BUILD = '2026-12-10P';
+var BUILD = '2026-12-10Q';
 function show(){
   if(document.getElementById('kcbanner')) return;
   var b=document.createElement('div');
