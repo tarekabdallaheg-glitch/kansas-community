@@ -1633,7 +1633,7 @@ window.kcTrackQuiz=trackQuiz;
 })();
 
 (function(){
-var BUILD = '2026-12-10m';
+var BUILD = '2026-12-10n';
 function show(){
   if(document.getElementById('kcbanner')) return;
   var b=document.createElement('div');
@@ -2215,9 +2215,10 @@ function pvApply(){
 
 /* ===== v4: first-run onboarding (3 steps) ===== */
 (function(){
-  var KEY='kc_onb_v1';
-  function seen(){ try{ return localStorage.getItem(KEY)==='1'; }catch(e){ return true; } }
-  function mark(){ try{ localStorage.setItem(KEY,'1'); }catch(e){} }
+  function KEY(){ try{ return 'kc_onb_v1_' + ((typeof ME!=='undefined' && ME && ME.id) ? ME.id : 'anon'); }catch(e){ return 'kc_onb_v1_anon'; } }
+  function seen(){ try{ return localStorage.getItem(KEY())==='1'; }catch(e){ return true; } }
+  function mark(){ try{ localStorage.setItem(KEY(),'1'); }catch(e){} }
+  function migrate(){ try{ if(localStorage.getItem('kc_onb_v1')==='1' && typeof ME!=='undefined' && ME){ localStorage.setItem(KEY(),'1'); } }catch(e){} }
   var STEPS=[
     {n:'١', t:'أهلاً بيك في مجتمع كانساس', d:'مساحة الفريق كلها في مكان واحد: بوستات وصور، مهام، تدريب، ونقاط.'},
     {n:'٢', t:'المهام والتدريب', d:'قول «أنا هعملها» على أي مهمة عشان تاخدها. وتاب التدريب فيه الدروس والملفات الأصلية.'},
@@ -2248,10 +2249,10 @@ function pvApply(){
     tries++;
     if(tries>90||seen()){ clearInterval(iv); return; }
     var f=document.getElementById('s-feed');
-    if(ME && f && f.classList.contains('on')){ clearInterval(iv); open(); }
+    if(ME && f && f.classList.contains('on')){ clearInterval(iv); migrate(); open(); }
   },700);
   window.kcOnboardOpen=open;
-  window.kcOnboardReset=function(){ try{ localStorage.removeItem(KEY); }catch(e){} };
+  window.kcOnboardReset=function(){ try{ localStorage.removeItem(KEY()); }catch(e){} };
 })();
 
 /* ===== v4.1: theme helpers (referenced by boot + settings, definitions were missing) ===== */
