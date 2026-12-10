@@ -515,20 +515,15 @@ html[data-theme="graphic"] .sched-add button{border:3px solid #141414!important;
 .tp .tpo .sw{height:34px;border-radius:9px;margin-bottom:7px;border:1px solid rgba(0,0,0,.10)}
 .tp .tpo .tn{font-size:11.5px;font-weight:700;color:var(--ink)}
 
-/* ===== login/setpass full height ===== */
-body.login-mode{overflow:hidden;height:100dvh}
-#s-login .pin,#s-setpass .pin{min-height:100dvh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:14px 18px calc(10px + env(safe-area-inset-bottom))}
-#s-login .pin .mid,#s-setpass .pin .mid{margin-top:4px}
-#s-login .pin .mid h1,#s-setpass .pin .mid h1{font-size:19px}
-#s-login .pin .mid p,#s-setpass .pin .mid p{font-size:11px;margin-top:3px}
-#s-login .pin .mark,#s-setpass .pin .mark{width:42px;height:42px;border-radius:14px}
-#s-login .pin .brand,#s-setpass .pin .brand{gap:9px}
-#s-login .field,#s-setpass .field{padding:7px 10px}
-#s-login .loginbtn,#s-setpass .loginbtn{margin-top:9px;padding:13px;font-size:14px;flex:0 0 auto}
-#s-login .forgot,#s-setpass .forgot{margin-top:8px;font-size:10.5px}
-#s-login .secln,#s-setpass .secln{margin-top:8px;font-size:9px;line-height:1.5}
-@media (max-height:740px){#s-login .pin .mid h1,#s-setpass .pin .mid h1{font-size:17px}#s-login .secln,#s-setpass .secln{display:none}}
-@media (max-height:640px){#s-login .pin .mid p,#s-setpass .pin .mid p{display:none}#s-login .forgot,#s-setpass .forgot{display:none}}
+/* ===== splash ===== */
+#s-boot{position:fixed;inset:0;z-index:999;display:none;background:radial-gradient(760px 460px at 80% -10%,rgba(215,25,32,.22) 0%,rgba(215,25,32,0) 62%),radial-gradient(620px 420px at -10% 110%,rgba(255,191,0,.18) 0%,rgba(255,191,0,0) 62%),var(--bg)}
+#s-boot.on{display:flex;align-items:center;justify-content:center}
+.splash{display:flex;flex-direction:column;align-items:center;gap:9px;animation:spIn .65s cubic-bezier(.2,.8,.2,1) both}
+.sp-logo{width:94px;height:94px;border-radius:32px;background:linear-gradient(150deg,#D71920,#B3141A);color:#fff;display:grid;place-items:center;font-family:"Noto Kufi Arabic",sans-serif;font-weight:700;font-size:42px;box-shadow:0 20px 48px rgba(215,25,32,.42);animation:spPulse 2.2s ease-in-out infinite}
+.sp-t{font-family:"Noto Kufi Arabic",sans-serif;font-weight:700;font-size:23px;color:var(--ink);margin-top:6px}
+.sp-s{font-size:12.5px;color:var(--muted);text-align:center;max-width:250px;line-height:1.7}
+@keyframes spIn{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes spPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
 </style>
 </head>
 <body>
@@ -1142,10 +1137,10 @@ function go(id){
   SCREENS.forEach(s => { const el = document.getElementById(s); if (el) el.classList.remove('on'); });
   const el = document.getElementById(id);
   if (el) el.classList.add('on');
+  if (id !== 's-boot') { var _b=document.getElementById('s-boot'); if(_b) _b.classList.remove('on'); }
   const tb = document.getElementById('tabbar');
   const noTab = ['s-boot','s-login','s-setpass'].includes(id);
   tb.style.display = noTab ? 'none' : 'flex';
-  document.body.classList.toggle('login-mode', noTab);
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.go === id));
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (id === 's-notif') { loadNotifs(); }
@@ -1166,6 +1161,8 @@ function showErr(box, txt){ const b = document.getElementById(box); if (!b) retu
 function hideErr(box){ const b = document.getElementById(box); if (b) b.classList.remove('on'); }
 
 async function boot(){
+  showSplash();
+  await new Promise(function(r){ setTimeout(r, 1400); });
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { go('s-login'); return; }
   await afterAuth();
@@ -1743,6 +1740,14 @@ async function setTheme(t){
   if(typeof toast==="function"){ var f=THEMES.filter(function(x){return x.k===t;})[0]; toast("الشكل بقى "+(f?f.n:t)); }
 }
 try{ applyTheme(localStorage.getItem("kc_theme")||"future"); }catch(e){ applyTheme("future"); }
+
+/* ===== splash logic ===== */
+function showSplash(){
+  var b=document.getElementById("s-boot"); if(!b) return;
+  b.innerHTML="<div class=\"splash\"><div class=\"sp-logo\">ك</div><div class=\"sp-t\">مجتمع كانساس</div><div class=\"sp-s\">أهلاً بيك في مجتمع فريق كانساس</div></div>";
+  b.classList.add("on");
+}
+function hideSplash(){ var b=document.getElementById("s-boot"); if(b) b.classList.remove("on"); }
 </script>
 </body>
 </html>
