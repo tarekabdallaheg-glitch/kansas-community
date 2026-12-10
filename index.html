@@ -528,6 +528,20 @@ html[data-theme="graphic"] .sched-add button{border:3px solid #141414!important;
 body.login-mode .screen,#s-login.screen,#s-setpass.screen{padding-bottom:0!important}
 body.login-mode{overflow:hidden;height:100dvh;position:fixed;width:100%}
 #s-login .pin,#s-setpass .pin{height:100dvh;min-height:100dvh;justify-content:space-between;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+
+/* ===== real logo + celebration ===== */
+.logo-txt{display:none!important}
+.brand-logo{height:24px;width:auto;display:block}
+.pin .brand .mark{background:#fff!important;box-shadow:0 10px 24px rgba(215,25,32,.28)!important;padding:5px;border-radius:14px;width:52px;height:40px}
+.pin .brand .mark svg{display:none}
+.pin .brand .mark img{width:42px;height:auto;display:block}
+.sp-wrap{position:relative;display:flex;align-items:center;justify-content:center;padding:6px}
+.sp-halo{position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(255,191,0,.42) 0%,rgba(215,25,32,.18) 45%,rgba(215,25,32,0) 70%);filter:blur(10px);animation:halo 2.8s ease-in-out infinite}
+.sp-card{position:relative;padding:16px 22px;border-radius:24px;background:#fff;box-shadow:0 26px 60px rgba(215,25,32,.34),0 0 0 1px rgba(255,255,255,.6);overflow:hidden}
+.sp-card img{display:block;width:158px;height:auto}
+.sp-card:after{content:"";position:absolute;top:-20%;left:-70%;width:45%;height:140%;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.9) 50%,rgba(255,255,255,0) 100%);transform:skewX(-18deg);animation:sweep 2.2s ease-in-out .25s 1 both}
+@keyframes sweep{0%{left:-70%}100%{left:130%}}
+@keyframes halo{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
 </style>
 </head>
 <body>
@@ -1177,7 +1191,7 @@ async function afterAuth(){
   const { data, error } = await sb.from('kc_profiles').select('*').eq('id', user.id).maybeSingle();
   if (error) { console.error(error); toast('مشكلة في الاتصال'); go('s-login'); return; }
   if (!data) { go('s-setpass'); return; }
-  ME = data; if (data.theme) applyTheme(data.theme);
+  ME = data; applyLogo(); if (data.theme) applyTheme(data.theme);
   await loadAll();
   paintMe();
   renderStories();
@@ -1747,11 +1761,30 @@ try{ applyTheme(localStorage.getItem("kc_theme")||"future"); }catch(e){ applyThe
 
 /* ===== splash logic ===== */
 function showSplash(){
+  applyLogo();
   var b=document.getElementById("s-boot"); if(!b) return;
-  b.innerHTML="<div class=\"splash\"><div class=\"sp-logo\">ك</div><div class=\"sp-t\">مجتمع كانساس</div><div class=\"sp-s\">أهلاً بيك في مجتمع فريق كانساس</div></div>";
+  b.innerHTML="<div class=\"splash\"><div class=\"sp-wrap\"><div class=\"sp-halo\"></div><div class=\"sp-card\"><img src=\""+KC_LOGO+"\" alt=\"Kansas\"></div></div><div class=\"sp-t\">مجتمع كانساس</div><div class=\"sp-s\">أهلاً بيك في مجتمع فريق كانساس</div></div>";
   b.classList.add("on");
 }
 function hideSplash(){ var b=document.getElementById("s-boot"); if(b) b.classList.remove("on"); }
+
+var KC_LOGO="https://vjecpjyfntulfjnmjppr.supabase.co/storage/v1/object/public/kc-assets/kansas-logo.png";
+function applyLogo(){
+  Array.prototype.forEach.call(document.querySelectorAll(".logo-txt"), function(el){
+    var p=el.parentNode; if(!p||p.querySelector(".brand-logo")) return;
+    var im=document.createElement("img"); im.className="brand-logo"; im.src=KC_LOGO; im.alt="Kansas";
+    p.insertBefore(im, el);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".pin .mark"), function(el){
+    if(el.querySelector("img")) return;
+    var im=document.createElement("img"); im.src=KC_LOGO; im.alt="Kansas"; el.appendChild(im);
+  });
+  if(!document.getElementById("kc-fav")){
+    var l=document.createElement("link"); l.id="kc-fav"; l.rel="icon"; l.type="image/png"; l.href=KC_LOGO;
+    document.head.appendChild(l);
+    var a=document.createElement("link"); a.rel="apple-touch-icon"; a.href=KC_LOGO; document.head.appendChild(a);
+  }
+}
 </script>
 </body>
 </html>
