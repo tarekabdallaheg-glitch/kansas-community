@@ -1006,7 +1006,7 @@ function renderTrain(){
 }
 
 function openTrack(id){ renderTrack(id); go('s-track'); }
-function renderTrack(id){
+function renderTrack(id){ window.__kctid=id;
   const t = TRACKS.find(x=>x.id===id), d=PROG[id]||0, l=t.lessons.length, pc=Math.round(d/l*100);
   let rows = t.lessons.map((ls,i)=>{
     const ok = i<d, now = i===d;
@@ -1039,7 +1039,7 @@ function renderLesson(tid, idx){
   const pts = ls.p.map(x=>'<div><span class="bd"></span><span>'+x+'</span></div>').join('');
   const qs = ls.q.map((q,qi)=>{
     const opts = q.o.map((o,oi)=>{
-      const sel = qi===0 && oi===q.a;
+      const sel = false;
       return '<div class="opt '+(sel?'on':'')+'"><span class="k">'+['أ','ب','ج'][oi]+'</span>'+o+(sel?' <span style="margin-inline-start:auto">✓</span>':'')+'</div>';
     }).join('');
     return '<div class="qblock"><div class="row" style="justify-content:space-between;margin-bottom:8px">'
@@ -2041,7 +2041,7 @@ if(document.readyState==='complete'||document.readyState==='interactive') setTim
 })();
 </script><script id="kcbuild">
 (function(){
-var BUILD = '2026-12-10h';
+var BUILD = '2026-12-10i';
 function show(){
   if(document.getElementById('kcbanner')) return;
   var b=document.createElement('div');
