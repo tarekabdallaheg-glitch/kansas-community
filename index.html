@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=20261210j">
+<link rel="stylesheet" href="app.css?v=20261210k">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
 <div class="phone">
@@ -162,6 +162,28 @@
   </div>
 </section>
 
+<!-- ===== member profile ===== -->
+<section class="screen" id="s-user">
+  <div class="cover">
+    <div class="back" onclick="kcBack()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>
+  </div>
+  <div class="profile">
+    <div class="bigav" id="us-av" style="background:linear-gradient(150deg,#D71920,#E8A600)">—</div>
+    <div class="nm"><span id="us-name">—</span><span class="lvl lvl-3" style="font-size:11px;padding:3px 9px" id="us-chip">—</span></div>
+    <div class="role" id="us-role">—</div>
+    <div class="tags" id="us-tags"></div>
+    <div class="pactions">
+      <div class="pact pri" onclick="kcDmUser()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg>رسالة</div>
+      <div class="pact" onclick="go('s-feed')">الحائط</div>
+    </div>
+    <div class="stats3" id="us-stats"></div>
+    <div id="us-level"></div>
+    <div class="sec"><h2 id="us-ph">البوستات</h2><a id="us-pcount">—</a></div>
+    <div id="us-posts"></div>
+    <div style="height:14px"></div>
+  </div>
+</section>
+
 <!-- ===== tasks ===== -->
 <section class="screen" id="s-tasks">
   <div class="topbar">
@@ -223,6 +245,7 @@
     <div class="swrow"><div class="grow"><div class="nm2">إشعارات على الموبايل</div><div class="un">تظهر بره التطبيق — محتاجة إذن من المتصفح</div></div><div class="sw" id="sw-push" onclick="togglePref('push',this)"><i></i></div></div>
   </div>
   <div class="card" style="margin:12px 16px;padding:4px 14px">
+    <div class="swrow" id="set-owner" style="display:none"><div class="grow"><div class="nm2">متابعة الفرع</div><div class="un">أعضاء الفرع • إيقاف عضو • كود الدعوة</div></div><button class="cbtn ghost" onclick="openMembers()">افتح</button></div>
     <div class="swrow"><div class="grow"><div class="nm2">الحساب</div><div class="un" id="st-user">—</div></div><button class="cbtn ghost" onclick="logout()">خروج</button></div>
   </div>
   <div class="empty" style="padding-top:18px"><div class="s">الصوت والاهتزاز بيتحفظوا على الجهاز ده — كل واحد يظبطه على مزاجه</div></div>
@@ -294,11 +317,11 @@
 <div class="sv" id="sv"></div>
 <div id="endmarker"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
-<script src="files-index.js?v=20261210j"></script>
-<script src="files-text-a.js?v=20261210j"></script>
-<script src="files-text-b.js?v=20261210j"></script>
-<script src="training.js?v=20261210j"></script>
-<script src="app.js?v=20261210j"></script>
+<script src="files-index.js?v=20261210k"></script>
+<script src="files-text-a.js?v=20261210k"></script>
+<script src="files-text-b.js?v=20261210k"></script>
+<script src="training.js?v=20261210k"></script>
+<script src="app.js?v=20261210k"></script>
 
 <div id="lbx" onclick="if(event.target===this)closeLb()">
   <div class="lbx-bar">
