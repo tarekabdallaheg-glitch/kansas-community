@@ -542,6 +542,14 @@ body.login-mode{overflow:hidden;height:100dvh;position:fixed;width:100%}
 .sp-card:after{content:"";position:absolute;top:-20%;left:-70%;width:45%;height:140%;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.9) 50%,rgba(255,255,255,0) 100%);transform:skewX(-18deg);animation:sweep 2.2s ease-in-out .25s 1 both}
 @keyframes sweep{0%{left:-70%}100%{left:130%}}
 @keyframes halo{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
+
+/* ===== icon system ===== */
+.tab{flex:1 1 0!important;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10.5px!important;padding:6px 0!important}
+.tab svg{width:24px!important;height:24px!important;stroke-width:1.8!important}
+.tab svg *{stroke-width:1.8!important;stroke-linecap:round;stroke-linejoin:round}
+.tab.on svg *{stroke-width:2.1!important}
+.iconbtn svg,.ico svg,.tbtn svg,.searchpill svg{width:20px!important;height:20px!important;stroke-width:1.8!important}
+.iconbtn svg *,.ico svg *,.tbtn svg *,.searchpill svg *{stroke-width:1.8!important;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -1155,6 +1163,7 @@ function go(id){
   SCREENS.forEach(s => { const el = document.getElementById(s); if (el) el.classList.remove('on'); });
   const el = document.getElementById(id);
   if (el) el.classList.add('on');
+  scheduleNorm();
   if (id !== 's-boot') { var _b=document.getElementById('s-boot'); if(_b) _b.classList.remove('on'); }
   const tb = document.getElementById('tabbar');
   const noTab = ['s-boot','s-login','s-setpass'].includes(id);
@@ -1191,7 +1200,7 @@ async function afterAuth(){
   const { data, error } = await sb.from('kc_profiles').select('*').eq('id', user.id).maybeSingle();
   if (error) { console.error(error); toast('مشكلة في الاتصال'); go('s-login'); return; }
   if (!data) { go('s-setpass'); return; }
-  ME = data; applyLogo(); if (data.theme) applyTheme(data.theme);
+  ME = data; applyLogo(); normIcons(); if (data.theme) applyTheme(data.theme);
   await loadAll();
   paintMe();
   renderStories();
@@ -1785,6 +1794,28 @@ function applyLogo(){
     var a=document.createElement("link"); a.rel="apple-touch-icon"; a.href=KC_LOGO; document.head.appendChild(a);
   }
 }
+
+/* icon normalizer: one family look across the app */
+function normIcons(){
+  var pick=function(s){
+    if(s.closest(".tab")) return 24;
+    if(s.closest(".iconbtn,.ico,.tbtn,.searchpill,.back")) return 20;
+    if(s.closest(".post,.card,.task,.lrow")) return 18;
+    return 16;
+  };
+  Array.prototype.forEach.call(document.querySelectorAll("svg"), function(s){
+    if(s.dataset.norm==="1") return;
+    var w=pick(s);
+    s.setAttribute("width",w); s.setAttribute("height",w);
+    s.setAttribute("stroke-width","1.8");
+    s.setAttribute("stroke-linecap","round");
+    s.setAttribute("stroke-linejoin","round");
+    if(!s.getAttribute("fill")||s.getAttribute("fill")==="currentColor") s.setAttribute("fill","none");
+    s.dataset.norm="1";
+  });
+}
+var _iconT=null;
+function scheduleNorm(){ clearTimeout(_iconT); _iconT=setTimeout(normIcons,120); }
 </script>
-</body>
+<script>document.addEventListener('DOMContentLoaded',function(){normIcons();new MutationObserver(scheduleNorm).observe(document.body,{childList:true,subtree:true});});</script></body>
 </html>
