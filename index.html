@@ -54,6 +54,7 @@
       <button class="loginbtn" id="lg-btn" onclick="doLogin()">دخول
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5l7 7-7 7M21 12H4"/></svg>
       </button>
+      <button class="v2big" style="margin-top:12px;background:#FFF3CC;color:#8A6A00" onclick="openSignup()">حساب جديد — كود الفرع</button>
       <div class="forgot" onclick="toast('طلبك راح لمستر طارق — هو اللي بيعمل الأكونت ويجدد الباسورد')">مش عارف تدخل؟ <span>اطلب من مستر طارق</span></div>
       <div class="secln"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg>أول دخول؟ هتختار باسوردك في الخطوة اللي بعدها</div>
     </div>
@@ -235,22 +236,46 @@
   </div>
   <div id="achBody"></div>
 </section>
-<section class="screen" id="s-schedule">
-  <div class="topbar">
-    <div class="grow">
-      <div style="font-size:11px;color:var(--muted)">المنوال</div>
-      <div class="kufi" style="font-weight:700;font-size:18px">منوال الأسبوع</div>
+
+
+<!-- ===== signup ===== -->
+<section class="screen" id="s-signup">
+  <div class="v2top"><span class="t">حساب جديد</span><button class="x" onclick="go('s-login')">رجوع</button></div>
+  <div class="v2wrap">
+    <div class="v2card">
+      <div style="text-align:center;padding:2px 0 4px">
+        <div style="width:52px;height:52px;border-radius:16px;background:linear-gradient(150deg,#D71920,#FFBF00);margin:0 auto"></div>
+        <div style="font-size:15px;font-weight:700;margin-top:10px">مجتمع كانساس</div>
+        <div style="font-size:11.5px;color:#6B7280;margin-top:2px">فرع زهراء المعادي</div>
+      </div>
+      <div class="v2field"><div class="v2lab">الاسم بالكامل</div><input id="su-name" class="v2inp" placeholder="اكتب اسمك زي ما هو في الشغل"></div>
+      <div class="v2field"><div class="v2lab">رقم الموبايل</div><input id="su-phone" class="v2inp ltr" inputmode="numeric" placeholder="01xxxxxxxxx"></div>
+      <div class="v2field"><div class="v2lab">كود الفرع</div><input id="su-code" class="v2inp ltr" inputmode="numeric" maxlength="6" placeholder="٦ أرقام من مدير الفرع"></div>
+      <div class="v2field"><div class="v2lab">قسمك</div>
+        <div class="v2secs" id="su-secs">
+          <button class="secchip" onclick="kcPickSec(this)">مطبخ</button>
+          <button class="secchip" onclick="kcPickSec(this)">وجبات</button>
+          <button class="secchip" onclick="kcPickSec(this)">صالة</button>
+          <button class="secchip" onclick="kcPickSec(this)">نظافة</button>
+          <button class="secchip" onclick="kcPickSec(this)">إدارة</button>
+        </div>
+      </div>
+      <div class="v2field"><div class="v2lab">كود الدخول (٤ أرقام)</div><input id="su-pin" class="v2inp ltr" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+      <div class="v2err" id="su-err"><div id="su-err-t">الكود غلط، خده من مدير الفرع</div></div>
+      <div class="v2help">الكود بيجيبه مدير الفرع، وممكن يتغير في أي وقت. أول ما الكود يبقى صح الحساب بيتعمل على طول من غير أي موافقة، والجهاز ده هيفضل فاتح ٣٠ يوم.</div>
     </div>
-    <span class="chip" id="sched-edit" style="display:none;background:var(--amber-soft);color:var(--gold-ink)">إنت بتكتب الأسماء</span>
   </div>
-  <div class="weekbar">
-    <div class="grow">
-      <div class="t1">٣ ورديات في اليوم</div>
-      <div class="t2" id="sched-sub">أوبن • بيتوين • كلوز</div>
-    </div>
+  <div class="v2bar"><button class="v2big" id="su-btn" onclick="doSignup()">إنشاء حساب</button><button class="v2big gray" onclick="go('s-login')">عندي حساب — دخول</button></div>
+</section>
+
+<!-- ===== members ===== -->
+<section class="screen" id="s-members">
+  <div class="v2top"><span class="t">الأعضاء</span><span class="x" id="memCount">—</span></div>
+  <div class="v2wrap">
+    <div class="v2card" id="memCode"></div>
+    <div class="v2card" id="memList"></div>
+    <div class="v2help" style="padding:0 2px">«إيقاف» بيقفل الكتابة والتعليق واللايك بس، والعضو بيفضل في الترتيب. «حذف» بيمسح الحساب وبوستاته نهائيًا.</div>
   </div>
-  <div class="days" id="sched-days"></div>
-  <div id="sched-body" style="padding:0 16px 18px"></div>
 </section>
 
 <section class="screen" id="s-train"><div id="trainHome"></div></section>
@@ -261,7 +286,6 @@
 <nav class="tabbar" id="tabbar">
   <div class="tab on" data-go="s-feed"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.3 2.4a1.2 1.2 0 0 1 1.4 0l8.4 6.6c.6.5.3 1.5-.4 1.5H20v9.4c0 .6-.5 1.1-1.1 1.1h-4.4v-6h-5v6H5.1c-.6 0-1.1-.5-1.1-1.1V10.5H3.3c-.7 0-1-.9-.4-1.5z"/></svg>الحائط</div>
   <div class="tab" data-go="s-tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2 2 4-4"/><rect x="4" y="4" width="16" height="16" rx="4"/></svg>المهام</div>
-  <div class="tab" data-go="s-schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>المنوال</div>
   <div class="tab" data-go="s-ach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5H5v2a3 3 0 0 0 3 3M16 5h3v2a3 3 0 0 1-3 3"/><path d="M12 13v4M9 21h6"/></svg>إنجازات</div>
   <div class="tab" data-go="s-profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.8"/><path d="M4 21c0-4.2 3.6-6.4 8-6.4s8 2.2 8 6.4"/></svg>البروفايل</div>
 </nav>
@@ -270,7 +294,39 @@
 <div class="sv" id="sv"></div>
 <div id="endmarker"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script src="files-index.js"></script>
+<script src="files-text-a.js"></script>
+<script src="files-text-b.js"></script>
 <script src="training.js"></script>
 <script src="app.js"></script>
+
+<div id="lbx" onclick="if(event.target===this)closeLb()">
+  <div class="lbx-bar">
+    <button class="lbx-x" onclick="closeLb()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="lbx-n" id="lbx-n"></div>
+  </div>
+  <div class="lbx-stage" id="lbx-stage">
+    <img id="lbx-img" alt="">
+    <button class="lbx-nav prev" id="lbx-prev" onclick="event.stopPropagation();lbMove(-1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button class="lbx-nav next" id="lbx-next" onclick="event.stopPropagation();lbMove(1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+  </div>
+</div>
+
+<div id="pdfv" class="pdfv">
+  <div class="pv-bar">
+    <button class="pv-x" onclick="closeFileViewer()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="pv-title" id="pv-title"></div>
+    <a class="pv-dl" id="pv-dl" href="#" download>نزّل</a>
+  </div>
+  <div class="pv-stage" id="pv-stage">
+    <canvas id="pv-canvas"></canvas>
+    <div class="pv-load" id="pv-load">جاري تحميل الملف…</div>
+  </div>
+  <div class="pv-foot">
+    <button class="pv-nav" onclick="pvGo(-1)">السابق</button>
+    <div class="pv-num" id="pv-num"></div>
+    <button class="pv-nav" onclick="pvGo(1)">التالي</button>
+  </div>
+</div>
 </body>
 </html>
