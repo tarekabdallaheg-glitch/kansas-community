@@ -514,6 +514,21 @@ html[data-theme="graphic"] .sched-add button{border:3px solid #141414!important;
 .tp .tpo.on{border-color:var(--red);box-shadow:0 0 0 3px rgba(215,25,32,.16)}
 .tp .tpo .sw{height:34px;border-radius:9px;margin-bottom:7px;border:1px solid rgba(0,0,0,.10)}
 .tp .tpo .tn{font-size:11.5px;font-weight:700;color:var(--ink)}
+
+/* ===== login/setpass full height ===== */
+body.login-mode{overflow:hidden;height:100dvh}
+#s-login .pin,#s-setpass .pin{min-height:100dvh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:14px 18px calc(10px + env(safe-area-inset-bottom))}
+#s-login .pin .mid,#s-setpass .pin .mid{margin-top:4px}
+#s-login .pin .mid h1,#s-setpass .pin .mid h1{font-size:19px}
+#s-login .pin .mid p,#s-setpass .pin .mid p{font-size:11px;margin-top:3px}
+#s-login .pin .mark,#s-setpass .pin .mark{width:42px;height:42px;border-radius:14px}
+#s-login .pin .brand,#s-setpass .pin .brand{gap:9px}
+#s-login .field,#s-setpass .field{padding:7px 10px}
+#s-login .loginbtn,#s-setpass .loginbtn{margin-top:9px;padding:13px;font-size:14px;flex:0 0 auto}
+#s-login .forgot,#s-setpass .forgot{margin-top:8px;font-size:10.5px}
+#s-login .secln,#s-setpass .secln{margin-top:8px;font-size:9px;line-height:1.5}
+@media (max-height:740px){#s-login .pin .mid h1,#s-setpass .pin .mid h1{font-size:17px}#s-login .secln,#s-setpass .secln{display:none}}
+@media (max-height:640px){#s-login .pin .mid p,#s-setpass .pin .mid p{display:none}#s-login .forgot,#s-setpass .forgot{display:none}}
 </style>
 </head>
 <body>
@@ -1130,6 +1145,7 @@ function go(id){
   const tb = document.getElementById('tabbar');
   const noTab = ['s-boot','s-login','s-setpass'].includes(id);
   tb.style.display = noTab ? 'none' : 'flex';
+  document.body.classList.toggle('login-mode', noTab);
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.go === id));
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (id === 's-notif') { loadNotifs(); }
