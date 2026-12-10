@@ -466,6 +466,20 @@ body.shot #endmarker{display:block}
 .rbtn{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--ink2);background:none;border:0;font-family:inherit;padding:2px}
 .rbtn.liked{color:var(--red)}
 .streak{display:flex;align-items:center;gap:6px}
+.sched-card{background:#fff;border:1px solid #EEF0F4;border-radius:18px;padding:13px 14px;margin-top:12px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.sched-head{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.sched-bar{width:6px;height:26px;border-radius:4px;flex:0 0 6px}
+.sched-nm{font-family:'Noto Kufi Arabic',sans-serif;font-weight:700;font-size:14px}
+.sched-tm{font-size:11px;color:#8A8F9A;margin-top:2px}
+.sched-empty{font-size:12px;color:#9AA0AC;background:#F7F8FA;border:1px dashed #E3E6EC;border-radius:12px;padding:11px;text-align:center}
+.sched-row{display:flex;align-items:center;gap:8px;padding:6px 0}
+.sched-av{width:30px;height:30px;border-radius:10px;background:#FDF0E3;color:#8A5B10;display:grid;place-items:center;font-weight:700;font-size:12px;font-family:'Noto Kufi Arabic',sans-serif}
+.sched-nm2{font-size:13px;font-weight:600}
+.sched-role{font-size:10.5px;color:#9AA0AC}
+.sched-x{border:0;background:#FDECEC;color:#B4161C;width:26px;height:26px;border-radius:9px;font-size:15px;line-height:1;cursor:pointer}
+.sched-add{display:flex;gap:8px;margin-top:10px}
+.sched-add select{flex:1;height:40px;border-radius:12px;border:1px solid #E3E6EC;background:#fff;font-family:inherit;font-size:13px;padding:0 10px;color:#333}
+.sched-add button{height:40px;padding:0 18px;border-radius:12px;border:0;background:#D71920;color:#fff;font-family:'Noto Kufi Arabic',sans-serif;font-weight:700;font-size:13px}
 </style>
 </head>
 <body>
@@ -692,92 +706,18 @@ body.shot #endmarker{display:block}
   <div class="topbar">
     <div class="grow">
       <div style="font-size:11px;color:var(--muted)">المنوال</div>
-      <div class="kufi" style="font-weight:700;font-size:18px">الأسبوع ده</div>
+      <div class="kufi" style="font-weight:700;font-size:18px">منوال الأسبوع</div>
     </div>
-    <div class="iconbtn">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 20h4L20 8l-4-4L4 16z"/></svg>
-    </div>
+    <span class="chip" id="sched-edit" style="display:none;background:#FDF0E3;color:#8A5B10">إنت بتكتب الأسماء</span>
   </div>
-
   <div class="weekbar">
     <div class="grow">
-      <div class="t1">٥ – ١١ ديسمبر</div>
-      <div class="t2">١٢ عضو • ٣ ورديات • بيتكرر لوحده</div>
-    </div>
-    <span class="chip" style="background:var(--green-soft);color:#7A5A00">مفعّل</span>
-  </div>
-
-  <div class="days">
-    <div class="day"><div class="d">السبت</div><div class="n">٥</div></div>
-    <div class="day"><div class="d">الأحد</div><div class="n">٦</div></div>
-    <div class="day"><div class="d">الاتنين</div><div class="n">٧</div></div>
-    <div class="day"><div class="d">التلات</div><div class="n">٨</div></div>
-    <div class="day"><div class="d">الأربع</div><div class="n">٩</div></div>
-    <div class="day on"><div class="d">الخميس</div><div class="n">١٠</div></div>
-    <div class="day"><div class="d">الجمعة</div><div class="n">١١</div></div>
-  </div>
-
-  <div class="card" style="margin:12px 16px 0;padding:13px 14px;background:linear-gradient(135deg,#FFF6DE,#FCEDEE);border-color:rgba(228,0,43,.16);display:flex;align-items:center;gap:11px">
-    <div class="av a1">ي أ</div>
-    <div class="grow">
-      <div style="font-size:11px;color:#7A5A00;font-weight:700">ورديتك النهاردة</div>
-      <div class="kufi" style="font-weight:700;font-size:14px;margin-top:2px">أوبن • ٩:٠٠ ص – ٥:٠٠ م</div>
-      <div style="font-size:10.5px;color:#7A5A00;margin-top:3px">معاك: إبراهيم طلعت · مها حسين · باسم شريف</div>
-    </div>
-    <span class="chip" style="background:#fff;color:var(--red)">إنت مسؤول</span>
-  </div>
-
-  <div class="shiftcard">
-    <div class="head">
-      <div class="bar" style="background:linear-gradient(#FFBF00,#FFD966)"></div>
-      <div class="grow"><div class="nm">أوبن</div><div class="tm">٩:٠٠ ص – ٥:٠٠ م · ٤ أعضاء</div></div>
-      <span class="chip c-store">٤</span>
-    </div>
-    <div class="people">
-      <div class="person"><div class="av sm a1">ي أ</div><div class="pname">يوسف أحمد</div><div class="prole">مطبخ</div><span class="st ok">بدأ ٨:٥٨</span></div>
-      <div class="person"><div class="av sm a4">إ ط</div><div class="pname">إبراهيم طلعت</div><div class="prole">مخزن</div><span class="st ok">بدأ ٩:٠٢</span></div>
-      <div class="person"><div class="av sm a2">م ح</div><div class="pname">مها حسين</div><div class="prole">صالة</div><span class="st late">متأخر ١٥د</span></div>
-      <div class="person"><div class="av sm a3">ب ش</div><div class="pname">باسم شريف</div><div class="prole">كاشير</div><span class="st ok">بدأ ٩:٠٠</span></div>
+      <div class="t1">٣ ورديات في اليوم</div>
+      <div class="t2" id="sched-sub">أوبن • بيتوين • كلوز</div>
     </div>
   </div>
-
-  <div class="shiftcard">
-    <div class="head">
-      <div class="bar" style="background:linear-gradient(#7A5A00,#FFBF00)"></div>
-      <div class="grow"><div class="nm">بيتوين</div><div class="tm">٤:٠٠ م – ١٢:٠٠ ص · ٤ أعضاء</div></div>
-      <span class="chip c-wc">٤</span>
-    </div>
-    <div class="people">
-      <div class="person"><div class="av sm a2">ع س</div><div class="pname">عمر سيد</div><div class="prole">صالة</div><span class="st ok">بدأ ٤:٠٠</span></div>
-      <div class="person"><div class="av sm a3">م ب</div><div class="pname">مريم باهي</div><div class="prole">مطبخ</div><span class="st ok">بدأ ٤:٠٥</span></div>
-      <div class="person"><div class="av sm a5">أ أ</div><div class="pname">أحمد أنيس</div><div class="prole">حمامات</div><span class="st ok">بدأ ٤:٠١</span></div>
-      <div class="person"><div class="av sm a6">ر ص</div><div class="pname">رحمة صالح</div><div class="prole">واجهة</div><span class="st ok">بدأ ٤:٠٠</span></div>
-    </div>
-  </div>
-
-  <div class="shiftcard">
-    <div class="head">
-      <div class="bar" style="background:linear-gradient(#D71920,#FFBF00)"></div>
-      <div class="grow"><div class="nm">كلوز</div><div class="tm">٧:٠٠ م – ٣:٠٠ ص · ٤ أعضاء</div></div>
-      <span class="chip c-cash">٤</span>
-    </div>
-    <div class="people">
-      <div class="person"><div class="av sm a3">إ ك</div><div class="pname">إبراهيم كورة</div><div class="prole">مسؤول إقفال</div><span class="st soon">٧:٠٠ م</span></div>
-      <div class="person"><div class="av sm a4">ع ف</div><div class="pname">عبدالله فرج</div><div class="prole">مطبخ</div><span class="st soon">٧:٠٠ م</span></div>
-      <div class="person"><div class="av sm a5">ي ع</div><div class="pname">يوسف عبدالكريم</div><div class="prole">كاشير</div><span class="st soon">٧:٠٠ م</span></div>
-      <div class="person"><div class="av sm a2">أ ع</div><div class="pname">أحمد علي</div><div class="prole">واجهة</div><span class="st soon">٧:٠٠ م</span></div>
-    </div>
-  </div>
-
-  <div style="display:flex;gap:8px;margin:12px 16px 0">
-    <button class="btn" style="flex:1;height:44px;border-radius:14px;border:none;background:linear-gradient(150deg,#D71920,#D71920);color:#fff;font-family:'Noto Kufi Arabic',sans-serif;font-weight:700;font-size:12px;box-shadow:0 8px 20px rgba(228,0,43,.25)">طلب تبديل وردية</button>
-    <button class="btn" style="flex:0 0 120px;height:44px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink2);font-family:'Noto Kufi Arabic',sans-serif;font-weight:700;font-size:12px">نسخ المنوال</button>
-  </div>
-
-  <div class="card" style="margin:12px 16px 0;padding:12px 14px;font-size:11px;color:var(--ink2);line-height:1.7;display:flex;gap:8px">
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex:0 0 auto;margin-top:2px"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-    <div>المنوال بيتكرر كل أسبوع لوحده، وبتعدّل بس لما يحصل تغيير. أي تبديل بيتسجل في السجل باسم اللي وافق.</div>
-  </div>
+  <div class="days" id="sched-days"></div>
+  <div id="sched-body" style="padding:0 16px 18px"></div>
 </section>
 
 <section class="screen" id="s-train"><div id="trainHome"></div></section>
@@ -1164,6 +1104,7 @@ function go(id){
   if (id === 's-settings') { syncSettings(); }
   if (id === 's-profile') { renderProfile(); }
   if (id === 's-tasks') { renderTasks(); }
+  if (id === 's-schedule') { loadSchedule(); }
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('.tab');
@@ -1673,6 +1614,57 @@ let notifPoll=null;
 function startNotifPoll(){ if(notifPoll) clearInterval(notifPoll); notifPoll=setInterval(async()=>{ if(!ME) return; const r=await sb.from("kc_notifications").select("*").eq("user_id",ME.id).order("created_at",{ascending:false}).limit(30); const d=r.data; if(!d) return; const known=new Set(NOTIFS.map(n=>n.id)); const fresh=d.filter(n=>!known.has(n.id)); NOTIFS=d; unread=NOTIFS.filter(n=>!n.read).length; paintBadge(); if(fresh.length){ renderNotifs(); beep(); buzz(); } },15000); }
 
 window.addEventListener("load",function(){ setTimeout(function(){ try{ if(typeof ME!=="undefined" && ME){ startNotifPoll(); if(!channel) subscribe(); } }catch(e){} }, 1200); });
+
+const DAYS=['السبت','الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة'];
+const SHIFTS=[{k:'open',n:'أوبن',t:'٩:٠٠ ص – ٥:٠٠ م',c:'linear-gradient(#FFBF00,#FFD966)'},{k:'between',n:'بيتوين',t:'٤:٠٠ م – ١٢:٠٠ ص',c:'linear-gradient(#7A5A00,#FFBF00)'},{k:'close',n:'كلوز',t:'٧:٠٠ م – ٣:٠٠ ص',c:'linear-gradient(#D71920,#FFBF00)'}];
+let SCHED=[],SCHED_ROSTER=[],SCHED_DAY=null,SCHED_BUSY=false;
+function canEditSched(){ return !!(ME && (ME.username||'').toLowerCase()==='tarek'); }
+async function loadSchedule(){
+  try{ const r=await Promise.all([sb.from('kc_schedule').select('*'),sb.from('kc_roster').select('name,username,zone,role').order('name')]);
+    SCHED=r[0].data||[]; SCHED_ROSTER=r[1].data||[]; }catch(e){ SCHED=[]; SCHED_ROSTER=[]; }
+  if(SCHED_DAY===null) SCHED_DAY=(new Date().getDay()+1)%7;
+  renderSchedule();
+}
+function pickDay(i){ SCHED_DAY=i; renderSchedule(); }
+function renderSchedule(){
+  const daysEl=document.getElementById('sched-days'), body=document.getElementById('sched-body');
+  const ed=document.getElementById('sched-edit'), sub=document.getElementById('sched-sub');
+  if(!daysEl||!body) return;
+  const can=canEditSched();
+  if(ed) ed.style.display=can?'inline-block':'none';
+  if(sub) sub.textContent=can?'دوس على اليوم وضيف أسماء الورديات':'الأسماء بيحطها مسؤول الفرع';
+  daysEl.innerHTML=DAYS.map(function(d,i){ const n=SCHED.filter(function(x){return x.day===i;}).length;
+    return '<div class="day '+(i===SCHED_DAY?'on':'')+'" onclick="pickDay('+i+')"><div class="d">'+d+'</div><div class="n">'+arNum(n)+'</div></div>'; }).join('');
+  body.innerHTML=SHIFTS.map(function(s){
+    const rows=SCHED.filter(function(x){return x.day===SCHED_DAY&&x.shift===s.k;});
+    const list=rows.length?rows.map(function(r){
+        const p=SCHED_ROSTER.find(function(q){return q.name===r.member;})||{};
+        const ini=(r.member||'').trim().split(' ').slice(0,2).map(function(w){return w[0]||'';}).join(' ');
+        return '<div class="sched-row"><div class="sched-av">'+ini+'</div><div class="grow"><div class="sched-nm2">'+r.member+'</div><div class="sched-role">'+(p.zone||'')+(p.role?' • '+p.role:'')+'</div></div>'+(can?'<button class="sched-x" onclick="schedDel(\''+s.k+'\',\''+r.member.replace(/'/g,"\\'")+'\')">×</button>':'')+'</div>';
+      }).join(''):'<div class="sched-empty">'+(can?'لسه فاضي — ضيف أسماء الوردية من تحت':'لسه محدش اتكتب في الوردية دي')+'</div>';
+    const taken=rows.map(function(r){return r.member;});
+    const opts=SCHED_ROSTER.filter(function(p){return taken.indexOf(p.name)<0;}).map(function(p){return '<option value="'+p.name+'">'+p.name+'</option>';}).join('');
+    const adder=can?'<div class="sched-add"><select id="sel-'+s.k+'">'+(opts||'<option value="">مفيش أسماء فاضلة</option>')+'</select><button onclick="schedAdd(\''+s.k+'\')">ضيف</button></div>':'';
+    return '<div class="sched-card"><div class="sched-head"><div class="sched-bar" style="background:'+s.c+'"></div><div class="grow"><div class="sched-nm">'+s.n+'</div><div class="sched-tm">'+s.t+' • '+arNum(rows.length)+' أسماء</div></div></div>'+list+adder+'</div>';
+  }).join('');
+}
+async function schedAdd(shift){
+  if(!canEditSched()||SCHED_BUSY) return;
+  const sel=document.getElementById('sel-'+shift); const name=sel&&sel.value; if(!name) return;
+  SCHED_BUSY=true;
+  const res=await sb.from('kc_schedule').insert({day:SCHED_DAY,shift:shift,member:name});
+  SCHED_BUSY=false;
+  if(res.error){ toast('مش عارف أحفظ'); return; }
+  SCHED.push({day:SCHED_DAY,shift:shift,member:name}); renderSchedule(); toast('اتضاف '+name);
+}
+async function schedDel(shift,name){
+  if(!canEditSched()||SCHED_BUSY) return;
+  SCHED_BUSY=true;
+  const res=await sb.from('kc_schedule').delete().eq('day',SCHED_DAY).eq('shift',shift).eq('member',name);
+  SCHED_BUSY=false;
+  if(res.error){ toast('مش عارف أشيل'); return; }
+  SCHED=SCHED.filter(function(x){return !(x.day===SCHED_DAY&&x.shift===shift&&x.member===name);}); renderSchedule();
+}
 </script>
 </body>
 </html>
