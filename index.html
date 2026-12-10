@@ -1833,7 +1833,7 @@ document.addEventListener('click', function(e){
     var idx = Array.prototype.indexOf.call(rows, el);
     var done = 0; try{ done = (typeof PROG!=='undefined' && PROG[tid]) ? PROG[tid] : 0; }catch(err){ done = 0; }
     if(idx > done){ try{ toast('الدرس ده مقفول - خلّص اللي قبله الأول'); }catch(err2){} return; }
-    if(typeof renderLesson === 'function'){ renderLesson(tid, idx); go('s-lesson'); }
+    if(typeof renderLesson === 'function'){ try{ renderLesson(tid, idx); }catch(e1){ console.error('renderLesson', e1); } go('s-lesson'); }
   }catch(err3){ console.error('lesson open', err3); }
 });
 
@@ -2029,7 +2029,7 @@ if(document.readyState==='complete'||document.readyState==='interactive') setTim
 })();
 </script><script id="kcbuild">
 (function(){
-var BUILD = '2026-12-10f';
+var BUILD = '2026-12-10g';
 function show(){
   if(document.getElementById('kcbanner')) return;
   var b=document.createElement('div');
