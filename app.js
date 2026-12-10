@@ -1922,7 +1922,7 @@ function kcFilesHTML(){
       '<div class="grow"><div class="fnm">' + f.title + '</div><div class="fmeta">' + f.sub + '</div>' +
       '<div class="fmeta2">' + arNum(f.pages) + ' صفحة • ' + f.size + '</div></div>' +
       '<div class="fbtns"><button class="fopen" onclick="openFileViewer(\'' + f.id + '\',1)">افتح</button>' +
-      '<a class="fdl" href="' + f.url + '" download>نزّل</a></div></div>';
+      '<button class="fdl" onclick="kcFileDownload(\'' + f.id + '\')">نزّل</button></div></div>';
   }).join('');
   return '<div class="sec" id="files-sec"><h2>الملفات الأصلية</h2><a>' + arNum(L.length) + ' ملف</a></div>' +
     '<div class="fwrap">' +
@@ -1946,6 +1946,7 @@ function kcFileSearchInput(q){
   if (kcNorm(q).length < 2) { box.innerHTML = ''; return; }
   var out = [], nq = kcNorm(q);
   (window.KC_FILES || []).forEach(function (f) {
+    if (!f.search) return;
     kcTexts(f).forEach(function (txt, i) {
       var nt = kcNorm(txt);
       if (!nt) return;
@@ -1980,6 +1981,23 @@ function kcLoadPdfJs(cb){
   s.onerror = function () { var l = document.getElementById('pv-load'); if (l) l.textContent = 'مش قادر يحمّل العارض — جرّب تاني'; };
   document.head.appendChild(s);
 }
+async function kcSignedUrl(f, secs){
+  try {
+    var r = await sb.storage.from('kc-files').createSignedUrl(f.path, secs || 600);
+    if (r.error) return null;
+    return r.data && r.data.signedUrl;
+  } catch (e) { return null; }
+}
+async function kcFileDownload(id){
+  var f = kcFileById(id);
+  if (!f) return;
+  var u = await kcSignedUrl(f, 120);
+  if (!u) { toast('مش قادر يجيب الملف — جرّب تاني'); return; }
+  var a = document.createElement('a');
+  a.href = u; a.download = f.path; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('بيتحمّل…');
+}
 function openFileViewer(id, page){
   var f = kcFileById(id);
   if (!f) return;
@@ -1987,7 +2005,7 @@ function openFileViewer(id, page){
   el.classList.add('on');
   document.body.style.overflow = 'hidden';
   document.getElementById('pv-title').textContent = f.title;
-  var dl = document.getElementById('pv-dl'); dl.href = f.url; dl.setAttribute('download', id + '.pdf');
+  var dl = document.getElementById('pv-dl'); dl.href = '#'; dl.onclick = function (ev) { ev.preventDefault(); kcFileDownload(id); };
   document.getElementById('pv-num').textContent = 'ص ' + arNum(page) + ' من ' + arNum(f.pages);
   document.getElementById('pv-load').style.display = 'flex';
   document.getElementById('pv-load').textContent = 'جاري تحميل الملف…';
@@ -1996,13 +2014,16 @@ function openFileViewer(id, page){
   kcLoadPdfJs(function () {
     if (KCF.pdf && KCF.curId === id) { kcViewerRender(); return; }
     var loadEl = document.getElementById('pv-load');
-    window.pdfjsLib.getDocument({ url: f.url, onProgress: function (pr) {
+    kcSignedUrl(f, 600).then(function (signed) {
+    if (!signed) { if (loadEl) loadEl.textContent = 'مش قادر يجيب الملف — جرّب تاني'; return; }
+    window.pdfjsLib.getDocument({ url: signed, onProgress: function (pr) {
       if (pr && pr.total) { var pc = Math.round(pr.loaded / pr.total * 100); if (loadEl) loadEl.textContent = 'جاري تحميل الملف… ' + arNum(pc) + '٪'; }
     } }).promise.then(function (doc) {
       KCF.pdf = doc; KCF.curId = id; KCF.ready[id] = true;
       kcViewerRender();
     }).catch(function (e) {
       document.getElementById('pv-load').textContent = 'مش قادر يفتح الملف — جرّب تاني';
+    });
     });
   });
 }
