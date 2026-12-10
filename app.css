@@ -858,3 +858,7 @@ input,textarea,select{font-size:16px!important}
 #kcUndo.on{display:flex}
 #kcUndo .m{flex:1;font-size:13.5px;font-weight:600}
 #kcUndo button{min-height:40px;padding:0 16px;border:0;border-radius:10px;background:#FFBF00;color:#14161A;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+
+/* ===== v6: screen transitions ===== */
+.screen{will-change:transform,opacity}
+.screen.anim{transition:transform 250ms cubic-bezier(.22,.61,.36,1),opacity 250ms cubic-bezier(.22,.61,.36,1)}
