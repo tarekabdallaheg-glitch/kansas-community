@@ -1976,7 +1976,7 @@ function kcFileSearchInput(q){
   }
   var shown = out.slice(0, 30);
   box.innerHTML = '<div class="fres-h">' + arNum(out.length) + ' نتيجة</div>' + shown.map(function (r) {
-    return '<div class="fres" onclick="openFileViewer(\'' + r.f.id + '\',' + r.page + ')">' +
+    return '<div class="fres" onclick="openFileViewer(\'' + r.f.id + '\',' + r.page + ',\'' + String(q).replace(/'/g, '') + '\')">' +
       '<div class="frp">ص ' + arNum(r.page) + '</div>' +
       '<div class="grow"><div class="frt">' + r.f.title + '</div><div class="frs">' + esc(r.snip) + '…</div></div></div>';
   }).join('');
@@ -2009,15 +2009,23 @@ async function kcFileDownload(id){
   document.body.appendChild(a); a.click(); a.remove();
   toast('بيتحمّل…');
 }
-function openFileViewer(id, page){
+function openFileViewer(id, page, q){
   var f = kcFileById(id);
   if (!f) return;
+  page = parseInt(page, 10); if (!page || page < 1) page = 1;
   var el = document.getElementById('pdfv');
   el.classList.add('on');
   document.body.style.overflow = 'hidden';
   document.getElementById('pv-title').textContent = f.title;
+  var oldq = document.getElementById('pv-qbar'); if (oldq) oldq.remove();
+  if (q) {
+    var bar = document.createElement('div'); bar.id = 'pv-qbar'; bar.className = 'pv-qbar';
+    bar.innerHTML = '<span>نتيجة البحث عن</span> <mark></mark>';
+    bar.querySelector('mark').textContent = q;
+    el.appendChild(bar);
+  }
   var dl = document.getElementById('pv-dl'); dl.href = '#'; dl.onclick = function (ev) { ev.preventDefault(); kcFileDownload(id); };
-  document.getElementById('pv-num').textContent = 'ص ' + arNum(page) + ' من ' + arNum(f.pages);
+  document.getElementById('pv-num').textContent = '… من ' + arNum(f.pages);
   document.getElementById('pv-load').style.display = 'flex';
   document.getElementById('pv-load').textContent = 'جاري تحميل الملف…';
   KCF.id = id; KCF.page = page || 1; KCF.z = 1; KCF.zx = 0; KCF.zy = 0;
@@ -2039,10 +2047,12 @@ function openFileViewer(id, page){
   });
 }
 function closeFileViewer(){
+  var qb = document.getElementById('pv-qbar'); if (qb) qb.remove();
   document.getElementById('pdfv').classList.remove('on');
   document.body.style.overflow = '';
 }
 function pvGo(d){
+  var qb = document.getElementById('pv-qbar'); if (qb) qb.remove();
   var f = kcFileById(KCF.id);
   if (!f) return;
   var n = KCF.page + d;
