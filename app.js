@@ -2096,3 +2096,44 @@ function pvApply(){
   var cv = document.getElementById('pv-canvas');
   if (cv) cv.style.transform = 'scale(' + KCF.z + ')';
 }
+
+/* ===== v4: first-run onboarding (3 steps) ===== */
+(function(){
+  var KEY='kc_onb_v1';
+  function seen(){ try{ return localStorage.getItem(KEY)==='1'; }catch(e){ return true; } }
+  function mark(){ try{ localStorage.setItem(KEY,'1'); }catch(e){} }
+  var STEPS=[
+    {n:'١', t:'أهلاً بيك في مجتمع كانساس', d:'مساحة الفريق كلها في مكان واحد: بوستات وصور، مهام، تدريب، ونقاط.'},
+    {n:'٢', t:'المهام والتدريب', d:'قول «أنا هعملها» على أي مهمة عشان تاخدها. وتاب التدريب فيه الدروس والملفات الأصلية.'},
+    {n:'٣', t:'النقاط والكوينز', d:'كل ١٠ نقاط = كوين. النقاط بتيجي من الدروس والمهام اللي بتخلصها.'}
+  ];
+  var idx=0, wrap=null;
+  function paint(){
+    var s=STEPS[idx];
+    var dots=''; for(var i=0;i<STEPS.length;i++){ dots+='<i class="'+(i===idx?'on':'')+'"></i>'; }
+    wrap.innerHTML='<div class="onc">'
+      +'<div class="badge">'+s.n+'</div>'
+      +'<h3>'+s.t+'</h3><p>'+s.d+'</p>'
+      +'<div class="dots">'+dots+'</div>'
+      +'<button id="kcOnbNext">'+(idx===STEPS.length-1?'تمام':'التالي')+'</button>'
+      +'<button class="ghost" id="kcOnbSkip">تخطي</button></div>';
+    document.getElementById('kcOnbNext').onclick=function(){
+      if(idx===STEPS.length-1){ close(); } else { idx++; paint(); }
+    };
+    document.getElementById('kcOnbSkip').onclick=close;
+  }
+  function open(){
+    if(wrap||seen()) return;
+    wrap=document.createElement('div'); wrap.id='kcOnb'; document.body.appendChild(wrap); paint();
+  }
+  function close(){ mark(); if(wrap&&wrap.parentNode){ wrap.parentNode.removeChild(wrap); } wrap=null; }
+  var tries=0;
+  var iv=setInterval(function(){
+    tries++;
+    if(tries>90||seen()){ clearInterval(iv); return; }
+    var f=document.getElementById('s-feed');
+    if(ME && f && f.classList.contains('on')){ clearInterval(iv); open(); }
+  },700);
+  window.kcOnboardOpen=open;
+  window.kcOnboardReset=function(){ try{ localStorage.removeItem(KEY); }catch(e){} };
+})();
