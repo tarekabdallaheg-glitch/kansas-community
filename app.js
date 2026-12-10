@@ -529,7 +529,7 @@ function paintMe(){
   paintAvEl(document.getElementById('cp-av'), ME);
   const pf = document.getElementById('pf-av');
   if (pf) { paintAvEl(pf, ME); pf.insertAdjacentHTML('beforeend', '<span class="cam">' + CAMSVG + '</span>'); }
-  const st = document.getElementById('st-user'); if (st) st.textContent = '@' + ME.username + ' · ' + (ME.zone || '');
+  const st = document.getElementById('st-user'); if (st) st.textContent = ME.username + (ME.zone ? ' · ' + ME.zone : '');
 }
 
 /* ---------- stories ---------- */
@@ -874,7 +874,7 @@ function renderProfile(){
   document.getElementById('pf-av').textContent = initials(ME.name);
   document.getElementById('pf-tags').innerHTML =
     '<span class="chip c-kitchen"><i class="dot" style="background:#D71920"></i>' + esc(ME.zone || 'الفرع') + '</span>' +
-    '<span class="chip c-store"><i class="dot" style="background:#FFBF00"></i>@' + esc(ME.username) + '</span>' +
+    '<span class="chip c-store"><i class="dot" style="background:#FFBF00"></i>' + esc(ME.username) + '</span>' +
     '<span class="chip" style="background:var(--green-soft);color:#7A5A00">' + (ME.role === 'owner' ? 'صاحب الفرع' : 'عضو') + '</span>';
   document.getElementById('pf-intro').innerHTML =
     '<div class="ih">نبذة</div>' +
@@ -1045,7 +1045,7 @@ function syncSettings(){
   document.getElementById('sw-vibe').classList.toggle('on', !!PREF.vibe);
   document.getElementById('sw-push').classList.toggle('on', !!PREF.push);
   const st = document.getElementById('st-user');
-  if (st && ME) st.textContent = ME.name + ' · @' + ME.username;
+  if (st && ME) st.textContent = ME.name + ' · ' + ME.username;
 }
 async function togglePref(k, el){
   if (k === 'push') {
@@ -1255,7 +1255,7 @@ function newSheet(){
   var list=Object.keys(PROFS||{}).map(function(k){ return PROFS[k]; }).filter(function(p){ return p && p.id!==ME.id; });
   var h='<div class="sheetbg" onclick="document.getElementById(\'msgNew\').className=\'\'"></div><div class="sheet"><div class="shhd">محادثة جديدة</div>';
   h+='<div class="shsub">اختار زميل تبدأ معاه محادثة فردية</div>';
-  list.forEach(function(p){ h+='<div class="msgrow" data-p="'+p.id+'" style="margin:0 0 8px"><div class="msgav" style="background:#D71920">'+es(ini(p.name))+'</div><div style="min-width:0;flex:1"><div class="msgnm">'+es(p.name)+'</div><div class="msgpv">'+es((p.zone||'')+' • @'+(p.username||''))+'</div></div></div>'; });
+  list.forEach(function(p){ h+='<div class="msgrow" data-p="'+p.id+'" style="margin:0 0 8px"><div class="msgav" style="background:#D71920">'+es(ini(p.name))+'</div><div style="min-width:0;flex:1"><div class="msgnm">'+es(p.name)+'</div><div class="msgpv">'+es((p.zone||'')+' • '+(p.username||''))+'</div></div></div>'; });
   if(!list.length) h+='<div class="shsub">مفيش زمايل متسجلين لسه</div>';
   h+='</div>';
   box.innerHTML=h; box.className='on';
