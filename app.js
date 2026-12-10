@@ -764,6 +764,7 @@ async function openUser(uid){ if (!uid) return; window.__kcuid = uid; go('s-user
 window.openUser = openUser;
 function kcDmUser(){
   const uid = window.__kcuid; if (!uid || !window.kcStartDm) return;
+  if (ME && uid === ME.id) { toast('دي صفحتك أنت'); return; }
   go('s-msg');
   setTimeout(() => { try { window.kcStartDm(uid); } catch (e) {} }, 500);
 }
@@ -1632,7 +1633,7 @@ window.kcTrackQuiz=trackQuiz;
 })();
 
 (function(){
-var BUILD = '2026-12-10k';
+var BUILD = '2026-12-10l';
 function show(){
   if(document.getElementById('kcbanner')) return;
   var b=document.createElement('div');
@@ -2427,4 +2428,118 @@ window.addEventListener('popstate', function(){ if (kcStack.length) kcBack(); })
   document.addEventListener('touchmove', move, { passive: false });
   document.addEventListener('touchend', end, { passive: true });
   document.addEventListener('touchcancel', end, { passive: true });
+})();
+
+/* ===== v9.1: stories (publish + viewer) ===== */
+(function(){
+  var DAY = 86400000;
+  function P(){ try { return POSTS || []; } catch(e){ return []; } }
+  function mineStories(uid){
+    return P().filter(function(p){ return p.author === uid && isStory(p) && (Date.now() - new Date(p.created_at).getTime()) < DAY; })
+      .sort(function(a,b){ return new Date(a.created_at) - new Date(b.created_at); });
+  }
+  function clean(t){ return String(t||'').replace(STORY_MARK,''); }
+  function say(t){ try { toast(t); } catch(e){} }
+  var XSVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var CAM = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D71920" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.2"/><path d="M8.5 6l1.2-2h4.6L15.5 6"/></svg>';
+  var PEN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C99400" stroke-width="1.9" stroke-linecap="round"><path d="M4 20h4l10-10a2.5 2.5 0 0 0-3.5-3.5L4.5 16.5 4 20z"/></svg>';
+
+  function downscale(file, max, cb){
+    var img=new Image(), url=URL.createObjectURL(file);
+    img.onload=function(){
+      var w=img.width,h=img.height,s=Math.min(1,max/Math.max(w,h));
+      var c=document.createElement('canvas'); c.width=Math.round(w*s); c.height=Math.round(h*s);
+      var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(function(b){ cb(b||null); },'image/jpeg',0.88);
+    };
+    img.onerror=function(){ URL.revokeObjectURL(url); cb(null); };
+    img.src=url;
+  }
+
+  window.addStory = function(){
+    var o=document.getElementById('ovl');
+    o.innerHTML = '<div style="position:absolute;inset:0" onclick="closeOvl()"></div>'
+      + '<div style="position:relative;width:100%;background:var(--bg,#F7F5F2);border-radius:22px 22px 0 0;padding:14px 0 18px">'
+      + '<div class="shhd">أضف للستوري</div>'
+      + '<div class="shsub">الستوري بتظهر للفريق ٢٤ ساعة وبعدها بتختفي لوحدها</div>'
+      + '<label class="msgrow" for="storyFile" style="cursor:pointer">' + CAM + '<span style="margin-inline-start:9px">صورة من الموبايل</span></label>'
+      + '<input id="storyFile" type="file" accept="image/*" style="display:none">'
+      + '<div class="msgrow" onclick="storyText()">' + PEN + '<span style="margin-inline-start:9px">نص سريع</span></div>'
+      + '</div>';
+    o.classList.add('on');
+    var inp=document.getElementById('storyFile');
+    if(inp) inp.addEventListener('change', function(e){ publishPhoto(e.target.files && e.target.files[0]); });
+  };
+
+  async function publishPhoto(file){
+    if(!file) return;
+    closeOvl();
+    say('بنرفع الستوري…');
+    downscale(file, 1280, async function(blob){
+      if(!blob){ say('الصورة مش واضحة — جرّب تانية'); return; }
+      try{
+        var name='kc-story-'+Date.now()+'-'+Math.floor(Math.random()*9999)+'.jpg';
+        var up=await sb.storage.from(BUCKET).upload(name, blob, { contentType:'image/jpeg', upsert:true });
+        if(up.error) throw up.error;
+        var url=sb.storage.from(BUCKET).getPublicUrl(name).data.publicUrl;
+        var ins=await sb.from('kc_posts').insert({ author: ME.id, body: STORY_MARK, kind:'post', media: url });
+        if(ins.error) throw ins.error;
+        await refreshPosts();
+        say('الستوري اتنشرت');
+        window.openStory(ME.id);
+      }catch(e){ console.error('story', e); say('مش عارفين ننشر الستوري — جرّب تاني'); }
+    });
+  }
+
+  window.storyText = async function(){
+    var t = prompt('اكتب الستوري بتاعتك');
+    if(t===null) return;
+    t = String(t).trim();
+    if(!t) return;
+    closeOvl();
+    var ins = await sb.from('kc_posts').insert({ author: ME.id, body: STORY_MARK + t, kind:'post' });
+    if(ins.error){ say('مش عارفين ننشر الستوري — جرّب تاني'); return; }
+    await refreshPosts();
+    say('الستوري اتنشرت');
+    window.openStory(ME.id);
+  };
+
+  var T=null, IDX=0, LIST=[], UID=null;
+  function stopTimer(){ if(T){ clearTimeout(T); T=null; } }
+  function kill(){ stopTimer(); var v=document.getElementById('kcstory'); if(v) v.remove(); }
+  window.openStory = function(uid){
+    LIST = mineStories(uid); UID = uid; IDX = 0;
+    if(!LIST.length){ say('مفيش ستوري هنا'); return; }
+    draw();
+  };
+  function draw(){
+    var p = LIST[IDX]; if(!p) return kill();
+    var av = (typeof PROFS!=='undefined' && PROFS[UID]) ? PROFS[UID] : (ME || {});
+    var old = document.getElementById('kcstory'); if(old) old.remove();
+    var bars = LIST.map(function(_,i){ return '<i style="flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,'+(i<=IDX?'.95':'.32')+')"></i>'; }).join('');
+    var txt = clean(p.body);
+    var m = kcMediaList(p.media);
+    var media = m.length ? '<img src="'+esc(m[0])+'" style="max-width:100%;max-height:72vh;border-radius:18px;object-fit:contain">' : '';
+    var el=document.createElement('div');
+    el.id='kcstory';
+    el.style.cssText='position:fixed;inset:0;z-index:220;background:#0B0B0C;display:flex;flex-direction:column;padding:12px 14px 18px';
+    el.innerHTML = '<div style="display:flex;gap:4px;margin-bottom:10px">'+bars+'</div>'
+      + '<div style="display:flex;align-items:center;gap:9px;margin-bottom:8px">'
+      + '<div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(150deg,#D71920,#E8A600);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800">'+esc(initials(av.name||'عضو'))+'</div>'
+      + '<div style="flex:1;color:#fff;font-size:12.5px;font-weight:800">'+esc(av.name||'عضو')+'<div style="font-size:10px;color:#B9B4AE;font-weight:600">'+ago(p.created_at)+'</div></div>'
+      + '<div id="kcstoryX" style="padding:4px 6px;cursor:pointer">'+XSVG+'</div></div>'
+      + '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center">'
+      + media + (txt ? '<div style="color:#fff;font-size:15px;font-weight:700;line-height:1.8;max-width:86%">'+esc(txt)+'</div>' : '') + '</div>'
+      + '<div style="color:#8F8A85;font-size:10.5px;text-align:center">اضغط يمين أو شمال للتنقل</div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function(e){
+      if(e.target && e.target.closest && e.target.closest('#kcstoryX')){ kill(); return; }
+      var x = e.clientX, w = window.innerWidth;
+      if(x < w*0.35) prev(); else next();
+    });
+    T = setTimeout(next, 5000);
+  }
+  function next(){ stopTimer(); if(IDX+1>=LIST.length) return kill(); IDX++; draw(); }
+  function prev(){ stopTimer(); if(IDX>0) IDX--; draw(); }
 })();
