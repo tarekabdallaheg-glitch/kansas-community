@@ -724,7 +724,7 @@ function renderFeed(){
     box.innerHTML = '<div class="card" style="margin:0 16px"><div class="empty"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B6B2AC" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div><div class="t">الحائط لسه فاضي</div><div class="s">اكتب أول بوست وقول للفريق إيه اللي حصل النهاردة</div></div></div>';
     return;
   }
-  const list = POSTS.slice().sort((a, b) => ((b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)) || (new Date(b.created_at) - new Date(a.created_at)));
+  const list = POSTS.filter(p => !isStory(p)).sort((a, b) => ((b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)) || (new Date(b.created_at) - new Date(a.created_at)));
   box.innerHTML = list.map(postHTML).join('');
 }
 
@@ -794,7 +794,7 @@ async function renderUser(){
       '<div style="font-size:10px;color:var(--muted)">' + (nx ? arNum(p.points) + ' من ' + arNum(nx.p) + ' نقطة' : arNum(p.points || 0) + ' نقطة') + '</div></div>' +
       '<div class="bar" style="margin-top:9px;height:7px"><i style="width:' + pct + '%;background:linear-gradient(90deg,#FFBF00,#C99400)"></i></div>' +
     '</div>';
-  const mine = POSTS.filter(x => x.author === p.id);
+  const mine = POSTS.filter(x => x.author === p.id && !isStory(x));
   document.getElementById('us-ph').textContent = 'بوستات ' + String(p.name || '').split(' ')[0];
   document.getElementById('us-pcount').textContent = arNum(mine.length) + ' بوست';
   document.getElementById('us-posts').innerHTML = mine.length ? mine.map(postHTML).join('') :
@@ -1006,7 +1006,7 @@ function renderProfile(){
       LEVELS.slice(0, li).map(l => '<span class="chip lvl-2" style="margin:0;font-size:10px;padding:4px 8px">' + l.t + ' ✓</span>').join('') +
       '<span class="chip" style="margin:0;font-size:10px;padding:4px 8px;background:#D71920;color:#fff">' + cur.t + ' • الحالي</span></div>' +
       '<div style="font-size:9.5px;color:var(--muted);margin-top:8px">أي لقب بتاخده بيفضل هنا للأبد.</div></div>';
-  const mine = POSTS.filter(p => p.author === ME.id);
+  const mine = POSTS.filter(p => p.author === ME.id && !isStory(p));
   document.getElementById('pf-pcount').textContent = arNum(mine.length) + ' بوست';
   document.getElementById('pf-posts').innerHTML = mine.length ? mine.map(postHTML).join('') :
     '<div class="card" style="margin:0"><div class="empty"><div class="t">لسه مفيش بوستات</div><div class="s">أول بوست ليك هيبان هنا وفي الحائط</div></div></div>';
@@ -1633,7 +1633,7 @@ window.kcTrackQuiz=trackQuiz;
 })();
 
 (function(){
-var BUILD = '2026-12-10l';
+var BUILD = '2026-12-10m';
 function show(){
   if(document.getElementById('kcbanner')) return;
   var b=document.createElement('div');
