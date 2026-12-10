@@ -1636,6 +1636,7 @@ function subscribe(){
       toast(n.body);
     })
     .subscribe();
+  startNotifPoll();
 }
 
 /* ---------- settings ---------- */
@@ -1667,6 +1668,8 @@ async function togglePref(k, el){
 renderTrain(); renderTrack('safety'); renderLesson('safety', 0);
 boot();
 
+
+function startNotifPoll(){ if(notifPoll) clearInterval(notifPoll); notifPoll=setInterval(async()=>{ if(!ME) return; const r=await sb.from("kc_notifications").select("*").eq("user_id",ME.id).order("created_at",{ascending:false}).limit(30); const d=r.data; if(!d) return; const known=new Set(NOTIFS.map(n=>n.id)); const fresh=d.filter(n=>!known.has(n.id)); NOTIFS=d; unread=NOTIFS.filter(n=>!n.read).length; paintBadge(); if(fresh.length){ renderNotifs(); beep(); buzz(); } },15000); }
 </script>
 </body>
 </html>
