@@ -2388,10 +2388,20 @@ function darkFix(){
       if((e.textContent||'').trim().length===0 && e.children.length===0) continue;
       var cs=getComputedStyle(e);
       if(cs.backgroundImage && cs.backgroundImage!=='none') continue;
-      if(lum(cs.backgroundColor)>0.55){
+      var bgL=lum(cs.backgroundColor);
+      if(bgL>0.55){
         e.style.setProperty('background','#1B1F26','important');
         if(lum(cs.color)>0.45) e.style.setProperty('color','#EDEAE6','important');
+        continue;
       }
+      var effBg=bgL, pn=e.parentNode, hop=0;
+      while(effBg<0 && pn && hop<5){ try{ effBg=lum(getComputedStyle(pn).backgroundColor); }catch(e2){} pn=pn.parentNode; hop++; }
+      if(effBg>0.55){
+        e.style.setProperty('background','#1B1F26','important');
+        e.style.setProperty('color','#EDEAE6','important');
+        continue;
+      }
+      if(effBg>=0 && effBg<0.35 && lum(cs.color)<0.35){ e.style.setProperty('color','#E6E9EE','important'); }
     }
   }catch(e1){}
 }
@@ -2401,7 +2411,7 @@ window.kcOpenSearch=openSearch; window.kcTrackQuiz=trackQuiz;
 })();
 </script><script id="kcbuild">
 (function(){
-var BUILD = '2026-12-10R';
+var BUILD = '2026-12-10S';
 function show(){
   if(document.getElementById('kcbanner')) return;
   var b=document.createElement('div');
