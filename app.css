@@ -815,3 +815,29 @@ body{background:#F4F4F5!important}
 .pv-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px calc(12px + env(safe-area-inset-bottom))}
 .pv-nav{height:36px;padding:0 16px;border-radius:11px;border:0;background:rgba(255,255,255,.14);color:#fff;font-family:inherit;font-size:12.5px;font-weight:700}
 .pv-num{color:#fff;font-size:12px;font-weight:600;opacity:.85}
+
+/* ===== v4: usability pass — touch targets, readable text, onboarding ===== */
+body{font-size:15px}
+.iconbtn{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px}
+.tab{min-height:56px;justify-content:center;font-size:11.5px!important;padding:6px 0!important}
+.tab svg{width:24px;height:24px}
+.pact{min-height:44px!important;height:44px!important}
+.chip{min-height:30px}
+.rtab{padding:14px 0!important;font-size:12.5px!important}
+input,textarea,select{font-size:16px!important}
+.cmt .box{font-size:13.5px!important}
+.sec h2{font-size:15.5px!important}
+.kcf-btn,.kcf-open,.kcf-dl{min-height:44px!important}
+.empty{font-size:13.5px!important;line-height:1.7}
+/* onboarding overlay */
+#kcOnb{position:fixed;inset:0;z-index:220;background:rgba(20,22,26,.5);display:flex;align-items:center;justify-content:center;padding:22px;animation:kcfade .22s ease}
+@keyframes kcfade{from{opacity:0}to{opacity:1}}
+#kcOnb .onc{background:#fff;border-radius:24px;padding:26px 20px 18px;width:100%;max-width:340px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+#kcOnb .badge{width:66px;height:66px;border-radius:22px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;background:#FFF3D0;color:#B3141A;font-size:26px;font-weight:800}
+#kcOnb h3{margin:0 0 8px;font-size:17px;font-weight:800;color:#14161A}
+#kcOnb p{margin:0 0 20px;font-size:14px;line-height:1.8;color:#4A4F57}
+#kcOnb .dots{display:flex;gap:6px;justify-content:center;margin:0 0 16px}
+#kcOnb .dots i{width:7px;height:7px;border-radius:50%;background:#E2E1DE;display:block}
+#kcOnb .dots i.on{background:#D71920;width:18px;border-radius:4px}
+#kcOnb button{width:100%;min-height:48px;border:0;border-radius:14px;background:#D71920;color:#fff;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer}
+#kcOnb button.ghost{background:transparent;color:#6B7280;min-height:40px;font-size:13px;font-weight:600;margin-top:4px}
