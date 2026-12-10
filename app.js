@@ -77,7 +77,7 @@ function renderTrain(){
    +'<div style="font-size:11px;color:rgba(255,255,255,.78)">١٠ مسارات • من ملف تدريب الشركة</div></div>'
    +'<svg width="80" height="80" viewBox="0 0 96 96" style="position:relative;z-index:2"><circle cx="48" cy="48" r="38" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="9"/>'
    +'<circle cx="48" cy="48" r="38" fill="none" stroke="#FF5A60" stroke-width="9" stroke-linecap="round" stroke-dasharray="238.7" stroke-dashoffset="'+(238.7*(1-pct/100)).toFixed(0)+'" transform="rotate(-90 48 48)"/>'
-   +'<text x="48" y="53" text-anchor="middle" style="direction:ltr;unicode-bidi:isolate;font-family:\'Noto Kufi Arabic\',sans-serif;font-weight:700;font-size:17px;fill:#fff">'+pct+'٪</text></svg></div>'
+   +'<text x="48" y="53" text-anchor="middle" style="direction:ltr;unicode-bidi:isolate;font-family:\'IBM Plex Sans Arabic\',sans-serif;font-weight:700;font-size:17px;fill:#fff">'+pct+'٪</text></svg></div>'
    +'<div class="sec"><h2>المسارات العشرة</h2><a>'+TOTAL+' درس</a></div>'
    +'<div style="padding:0 16px 0">'+cards+'</div>';
   arify(document.getElementById('trainHome'));
@@ -177,7 +177,7 @@ function renderLesson(tid, idx){ window.__kctid=tid; window.__kctidx=idx;
       +'<span style="font-size:9.5px;color:var(--muted)">'+st+'</span></div>'
       +'<div class="qq">'+q.q+'</div>'+opts+'</div>';
   }).join('');
-  const btnBase = 'width:100%;height:48px;border:none;border-radius:15px;font-family:\'Noto Kufi Arabic\',sans-serif;font-weight:700;font-size:13px;';
+  const btnBase = 'width:100%;height:48px;border:none;border-radius:15px;font-family:\'IBM Plex Sans Arabic\',sans-serif;font-weight:700;font-size:13px;';
   let btn;
   if(answered===total && correct===total){
     const last = idx+1 >= t.lessons.length;
@@ -814,7 +814,7 @@ function renderLevels(){
   if (!body) return;
   body.innerHTML = '<div style="margin:14px 16px 0;padding:16px;border-radius:20px;background:linear-gradient(135deg,#D71920,#B3141A 60%,#8E0F14);color:#fff;box-shadow:0 14px 30px rgba(215,25,32,.25)">' +
       '<div style="font-size:11px;opacity:.85;font-weight:700">مستواك الحالي</div>' +
-      '<div style="font-size:22px;font-weight:800;margin-top:4px;font-family:\'Noto Kufi Arabic\',sans-serif">' + LEVELS[li].t + '</div>' +
+      '<div style="font-size:22px;font-weight:800;margin-top:4px;font-family:\'IBM Plex Sans Arabic\',sans-serif">' + LEVELS[li].t + '</div>' +
       '<div style="font-size:11px;opacity:.9;margin-top:6px">' + arNum(li + 1) + ' من ١٥ • ' + arNum(ME ? ME.points : 0) + ' نقطة' + (ME && ME.trophies ? ' • ' + arNum(ME.trophies) + ' كأس' : '') + '</div></div>' +
     '<div style="margin:14px 16px 0">' + LEVELS.map((l, i) => {
       const on = i <= li, cur = i === li;
