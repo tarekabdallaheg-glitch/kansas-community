@@ -2137,3 +2137,19 @@ function pvApply(){
   window.kcOnboardOpen=open;
   window.kcOnboardReset=function(){ try{ localStorage.removeItem(KEY); }catch(e){} };
 })();
+
+/* ===== v4.1: theme helpers (referenced by boot + settings, definitions were missing) ===== */
+function applyTheme(t){
+  try{
+    var v = String(t || '');
+    if (!v || v === 'default') { document.documentElement.removeAttribute('data-theme'); }
+    else { document.documentElement.setAttribute('data-theme', v); }
+    try { localStorage.setItem('kc_theme', v); } catch(e){}
+  }catch(e){}
+}
+function ensureThemeUI(){
+  try{
+    var el = document.getElementById('theme-sel');
+    if (el) { el.value = document.documentElement.getAttribute('data-theme') || 'default'; }
+  }catch(e){}
+}
