@@ -140,13 +140,28 @@ function lessonPassed(){
   const t = TRACKS.find(x=>x.id===LQ.tid), ls = t.lessons[LQ.idx];
   return ls.q.every(function(q,qi){ return LQ.ans[qi] === q.a; });
 }
-function finishLesson(){
+var KC_LESSON_POINTS = 60;
+async function kcAwardLesson(tid, idx){
+  try{
+    const r = await sb.rpc('kc_award_lesson', { p_lesson: tid + ':' + idx, p_points: KC_LESSON_POINTS });
+    if (r.error) { console.error('kc_award_lesson', r.error); return null; }
+    const d = r.data || {};
+    if (!d.already && d.points) { await reloadMe(); return d; }
+    return d;
+  }catch(e){ console.error(e); return null; }
+}
+async function finishLesson(){
   if(!LQ || !lessonPassed()){ toast('لازم الإجابتين يبقوا صح الأول'); return; }
   const tid = LQ.tid, idx = LQ.idx, t = TRACKS.find(x=>x.id===tid);
-  if(progGet(tid) <= idx){ PROG[tid] = idx+1; saveProgress(); }
+  const wasNew = progGet(tid) <= idx;
+  if(wasNew){ PROG[tid] = idx+1; saveProgress(); }
+  const award = wasNew ? await kcAwardLesson(tid, idx) : null;
+  if (award && !award.already && award.points) {
+    toast('الدرس خلص! +' + arNum(award.points) + ' نقطة و +' + arNum(award.coins) + ' كوين');
+  }
   renderTrain();
   if(idx+1 < t.lessons.length){
-    toast('الدرس خلص — الدرس اللي بعده اتفتح');
+    if(!(award && !award.already && award.points)) toast('الدرس خلص — الدرس اللي بعده اتفتح');
     openLesson(tid, idx+1);
   } else {
     toast('خلصت المسار كله — برافو');
