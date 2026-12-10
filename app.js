@@ -334,7 +334,7 @@ function paintAvEl(el, p){
 function closeOvl(){ const o = document.getElementById('ovl'); if (o) { o.classList.remove('on'); o.innerHTML = ''; } }
 
 /* ---------- routing ---------- */
-const SCREENS = ['s-boot','s-login','s-setpass','s-feed','s-profile','s-tasks','s-levels','s-notif','s-msg','s-settings','s-ach','s-train','s-track','s-lesson'];
+const SCREENS = ['s-boot','s-login','s-setpass','s-feed','s-profile','s-user','s-tasks','s-levels','s-notif','s-msg','s-settings','s-ach','s-train','s-track','s-lesson'];
 function go(id){
   try { kcNavGo(id); } catch (e) {}
   SCREENS.forEach(s => { const el = document.getElementById(s); if (el) el.classList.remove('on'); });
@@ -353,6 +353,7 @@ function go(id){
   if (id === 's-ach') { renderAch(); }
   if (id === 's-settings') { syncSettings(); ensureThemeUI(); }
   if (id === 's-profile') { renderProfile(); }
+  if (id === 's-user') { try { renderUser(); } catch (e) { console.error('user', e); } }
   if (id === 's-tasks') { renderTasks(); }
   if (id === 's-train') { renderTrain(); }
   if (id === 's-msg' && window.kcMsgShell) { try { window.kcMsgShell(); } catch (e) { console.error('msg shell', e); } }
@@ -691,7 +692,8 @@ function postHTML(p){
     '<div class="head"><div class="av ' + avc(k) + '">' + esc(initials(a.name)) + '</div>' +
       '<div class="grow"><div class="nm">' + esc(a.name) + (p.kind === 'task_done' ? '<span class="lvl lvl-2">مهمة خلصت</span>' : '') + '</div>' +
       '<div class="meta">' + esc(a.zone || 'الفريق') + ' • ' + ago(p.created_at) + ' <span class="aud">' + GLOBE + '</span></div></div>' +
-      (p.pinned ? '<span class="pinbadge">مثبّت</span>' : '') + '</div>' +
+      (p.pinned ? '<span class="pinbadge">مثبّت</span>' : '') +
+      (p.author === ME.id ? '<button class="pmore" onclick="event.stopPropagation();kcPostMenu(' + p.id + ')">•••</button>' : '') + '</div>' +
     '<div class="txt">' + esc(p.body) + '</div>' +
     kcPostMedia(p) +
     '<div class="rsum"><div class="ricons"><span class="ri" style="background:linear-gradient(150deg,#B3141A,#D71920)"><svg width="9" height="9" viewBox="0 0 24 24" fill="#fff">' + HEART + '</svg></span></div>' +
@@ -722,8 +724,82 @@ function renderFeed(){
     box.innerHTML = '<div class="card" style="margin:0 16px"><div class="empty"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B6B2AC" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div><div class="t">الحائط لسه فاضي</div><div class="s">اكتب أول بوست وقول للفريق إيه اللي حصل النهاردة</div></div></div>';
     return;
   }
-  box.innerHTML = POSTS.map(postHTML).join('');
+  const list = POSTS.slice().sort((a, b) => ((b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)) || (new Date(b.created_at) - new Date(a.created_at)));
+  box.innerHTML = list.map(postHTML).join('');
 }
+
+/* ---------- post actions (own posts only) ---------- */
+function kcPostMenu(id){
+  const p = POSTS.find(x => x.id === id); if (!p) return;
+  const o = document.getElementById('ovl');
+  o.innerHTML = '<div style="position:absolute;inset:0" onclick="closeOvl()"></div>' +
+    '<div style="position:relative;width:100%;background:var(--bg,#F7F5F2);border-radius:22px 22px 0 0;padding:14px 0 20px">' +
+    '<div class="shhd">البوست</div>' +
+    '<div class="msgrow" onclick="kcPinPost(' + id + ',' + (p.pinned ? 'false' : 'true') + ')">' + (p.pinned ? 'شيل التثبيت' : 'ثبّت البوست فوق الحائط') + '</div>' +
+    '<div class="msgrow" style="color:#D71920;font-weight:800" onclick="kcDelPost(' + id + ')">امسح البوست</div>' +
+    '</div>';
+  o.classList.add('on');
+}
+window.kcPostMenu = kcPostMenu;
+async function kcPinPost(id, val){
+  closeOvl();
+  const r = await sb.from('kc_posts').update({ pinned: !!val }).eq('id', id);
+  if (r.error) { toast('مش عارفين نثبّت — جرّب تاني'); return; }
+  toast(val ? 'البوست اتثبّت فوق الحائط' : 'شيلنا التثبيت');
+  await refreshPosts();
+}
+window.kcPinPost = kcPinPost;
+async function kcDelPost(id){
+  closeOvl();
+  if (!confirm('متأكد إنك عايز تمسح البوست؟')) return;
+  const r = await sb.from('kc_posts').delete().eq('id', id);
+  if (r.error) { toast('مش عارفين نمسح — جرّب تاني'); return; }
+  toast('البوست اتمسح');
+  await refreshPosts();
+}
+window.kcDelPost = kcDelPost;
+
+/* ---------- member profile (opened from search) ---------- */
+async function openUser(uid){ if (!uid) return; window.__kcuid = uid; go('s-user'); }
+window.openUser = openUser;
+function kcDmUser(){
+  const uid = window.__kcuid; if (!uid || !window.kcStartDm) return;
+  go('s-msg');
+  setTimeout(() => { try { window.kcStartDm(uid); } catch (e) {} }, 500);
+}
+window.kcDmUser = kcDmUser;
+async function renderUser(){
+  const uid = window.__kcuid; if (!uid) return;
+  let p = PROFS[uid];
+  try { const r = await sb.from('kc_profiles').select('*').eq('id', uid).maybeSingle(); if (r.data) { p = r.data; PROFS[p.id] = p; } } catch (e) {}
+  if (!p) return;
+  const li = lvIndex(p.points || 0), cur = LEVELS[li], nx = LEVELS[li + 1];
+  document.getElementById('us-av').textContent = initials(p.name);
+  document.getElementById('us-name').textContent = p.name;
+  document.getElementById('us-chip').textContent = cur.t;
+  document.getElementById('us-role').textContent = (p.zone || 'فريق كانساس') + ' • عضو في مجتمع كانساس';
+  document.getElementById('us-tags').innerHTML =
+    '<span class="chip c-kitchen"><i class="dot" style="background:#D71920"></i>' + esc(p.zone || 'الفرع') + '</span>' +
+    '<span class="chip c-store"><i class="dot" style="background:#FFBF00"></i>' + esc(p.username || '') + '</span>';
+  const rank = Object.values(PROFS).sort((a, b) => (b.points || 0) - (a.points || 0)).findIndex(x => x.id === p.id) + 1;
+  document.getElementById('us-stats').innerHTML =
+    '<div class="stat"><div class="v" style="color:var(--red)">' + arNum(p.points || 0) + '</div><div class="l">النقاط</div></div>' +
+    '<div class="stat"><div class="v" style="color:#7A5A00;display:flex;align-items:center;justify-content:center;gap:4px">' + COINSVG + arNum(p.coins || 0) + '</div><div class="l">كوينز</div></div>' +
+    '<div class="stat"><div class="v">' + ('#' + arNum(rank || 1)) + '</div><div class="l">الترتيب</div></div>';
+  const pct = nx ? Math.min(100, Math.round((((p.points || 0) - cur.p) / (nx.p - cur.p)) * 100)) : 100;
+  document.getElementById('us-level').innerHTML =
+    '<div style="margin:12px 0 0;padding:12px 13px;border-radius:16px;background:#fff;border:1px solid var(--line)">' +
+      '<div class="row" style="justify-content:space-between"><div style="font-size:12px;font-weight:800">المستوى: ' + cur.t + ' • ' + arNum(li + 1) + ' من ١٥</div>' +
+      '<div style="font-size:10px;color:var(--muted)">' + (nx ? arNum(p.points) + ' من ' + arNum(nx.p) + ' نقطة' : arNum(p.points || 0) + ' نقطة') + '</div></div>' +
+      '<div class="bar" style="margin-top:9px;height:7px"><i style="width:' + pct + '%;background:linear-gradient(90deg,#FFBF00,#C99400)"></i></div>' +
+    '</div>';
+  const mine = POSTS.filter(x => x.author === p.id);
+  document.getElementById('us-ph').textContent = 'بوستات ' + String(p.name || '').split(' ')[0];
+  document.getElementById('us-pcount').textContent = arNum(mine.length) + ' بوست';
+  document.getElementById('us-posts').innerHTML = mine.length ? mine.map(postHTML).join('') :
+    '<div class="card" style="margin:0"><div class="empty"><div class="t">لسه مفيش بوستات</div></div></div>';
+}
+window.renderUser = renderUser;
 
 async function publish(){
   const el = document.getElementById('cp-text');
@@ -1061,6 +1137,8 @@ function syncSettings(){
   document.getElementById('sw-push').classList.toggle('on', !!PREF.push);
   const st = document.getElementById('st-user');
   if (st && ME) st.textContent = ME.name + ' · ' + ME.username;
+  const ow = document.getElementById('set-owner');
+  if (ow) ow.style.display = (ME && (ME.role === 'owner' || ME.username === 'tarek')) ? 'flex' : 'none';
 }
 async function togglePref(k, el){
   if (k === 'push') {
@@ -1317,6 +1395,7 @@ function shell(){
 function hook(){
   var go_=window.go;
   window.go=function(id){ try{ if(id==='s-msg'){ shell(); } }catch(e){} return go_.apply(null,arguments); };
+  window.kcStartDm=startDm;
   try{
     var ch=sb.channel('kcmsg');
     ch.on('postgres_changes',{event:'INSERT',schema:'public',table:'kc_messages'},function(p){
@@ -1403,7 +1482,7 @@ function wireSearch(){
     if(safe.length>1){
       try{
         var mr=await sb.from('kc_profiles').select('id,name,username').or('username.ilike.%'+safe+'%,name.ilike.%'+safe+'%').limit(6);
-        (mr.data||[]).forEach(function(m){ rows.push({k:'زميل', t:(m.name||m.username||''), f:function(){ res.classList.remove('on'); go('s-profile'); }}); });
+        (mr.data||[]).forEach(function(m){ rows.push({k:'زميل', t:(m.name||m.username||''), f:function(){ res.classList.remove('on'); openUser(m.id); }}); });
       }catch(e2){}
       try{
         var tr=await sb.from('kc_tasks').select('*').ilike('title','%'+q+'%').limit(6);
@@ -1553,7 +1632,7 @@ window.kcTrackQuiz=trackQuiz;
 })();
 
 (function(){
-var BUILD = '2026-12-10X';
+var BUILD = '2026-12-10k';
 function show(){
   if(document.getElementById('kcbanner')) return;
   var b=document.createElement('div');
