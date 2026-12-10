@@ -1504,3 +1504,172 @@ setTimeout(check, 2500);
 setInterval(check, 120000);
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) check(); });
 })();
+
+
+/* ===== kc_av: avatar + cover upload ===== */
+(function(){
+  var AV_MAX = 512, CV_MAX = 1400;
+  function say2(t){ try{ toast(t); }catch(e){} }
+  function downscale(file, max, cb){
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function(){
+      var w = img.width, h = img.height, s = Math.min(1, max / Math.max(w, h));
+      var c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
+      var x = c.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(function(b){ cb(b || null); }, 'image/jpeg', 0.9);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); cb(null); };
+    img.src = url;
+  }
+  function upload(file, prefix, max, cb){
+    if (!file) { cb(null); return; }
+    if (!/^image\//.test(file.type || '')) { say2('الملف لازم يكون صورة'); cb(null); return; }
+    say2('بنرفع الصورة...');
+    downscale(file, max, function(blob){
+      if (!blob) { say2('الصورة مش مقروءة، جرب صورة تانية'); cb(null); return; }
+      var name = prefix + '-' + ((ME && ME.username) || 'u') + '-' + Date.now() + '.jpg';
+      sb.storage.from('kc-assets').upload(name, blob, { contentType: 'image/jpeg', upsert: true }).then(function(up){
+        if (up.error) { console.error('kc_av upload', up.error); say2('الرفع فشل، جرب تاني'); cb(null); return; }
+        cb(sb.storage.from('kc-assets').getPublicUrl(name).data.publicUrl);
+      });
+    });
+  }
+  function save(field, url){
+    var patch = {}; patch[field] = url;
+    return sb.from('kc_profiles').update(patch).eq('id', ME.id).then(function(r){
+      if (r.error) { console.error('kc_av save', r.error); say2('مش عارف أحفظ، جرب تاني'); return false; }
+      ME[field] = url; try { PROFS[ME.id] = ME; } catch(e){}
+      return true;
+    });
+  }
+  function repaint(){
+    try { paintMe(); } catch(e){}
+    try { renderProfile(); } catch(e){}
+    try { refreshPosts(); } catch(e){}
+    try { renderStories(); } catch(e){}
+    try { if (typeof renderMsgs === 'function') renderMsgs(); } catch(e){}
+    try { if (typeof renderNotifs === 'function') renderNotifs(); } catch(e){}
+  }
+
+  /* ---- avatar ---- */
+  function doAvatar(file){
+    if (!file) return;
+    upload(file, 'av', AV_MAX, function(url){
+      if (!url) return;
+      save('avatar_url', url).then(function(ok){
+        if (!ok) return;
+        say2('صورتك اتحدثت');
+        repaint();
+      });
+    });
+  }
+  function doCover(file){
+    if (!file) return;
+    upload(file, 'cv', CV_MAX, function(url){
+      if (!url) return;
+      save('cover_url', url).then(function(ok){
+        if (!ok) return;
+        say2('الغلاف اتغير');
+        repaint();
+      });
+    });
+  }
+  window.pickAvatar = function(){
+    var f = document.getElementById('pf-file');
+    if (!f) return;
+    f.onchange = function(){ var file = f.files && f.files[0]; f.value = ''; doAvatar(file); };
+    f.click();
+  };
+  window.clearAvatar = function(){
+    if (!ME) return;
+    if (!confirm('متأكد إنك عايز تمسح صورة البروفايل؟')) return;
+    save('avatar_url', null).then(function(ok){
+      if (!ok) return;
+      say2('الصورة اتمسحت');
+      repaint();
+    });
+  };
+
+  /* ---- cover ---- */
+  window.pickCover = function(){
+    var f = document.getElementById('cv-file');
+    if (!f) return;
+    f.click();
+  };
+  function ensureCoverUI(){
+    var cv = document.querySelector('#s-profile .cover');
+    if (!cv) return;
+    if (!document.getElementById('cv-file')){
+      var inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = 'image/*'; inp.id = 'cv-file'; inp.style.display = 'none';
+      inp.onchange = function(){
+        var file = inp.files && inp.files[0]; inp.value = '';
+        doCover(file);
+      };
+      document.body.appendChild(inp);
+    }
+    var layer = document.getElementById('cv-img');
+    if (!layer){
+      layer = document.createElement('div');
+      layer.id = 'cv-img';
+      cv.insertBefore(layer, cv.firstChild);
+    }
+    var btn = document.getElementById('cv-btn');
+    if (!btn){
+      btn = document.createElement('div');
+      btn.id = 'cv-btn';
+      btn.className = 'cvbtn';
+      btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3.2"/><circle cx="8.4" cy="10" r="1.5"/><path d="M4 17.5l5-4.6 4 3.6 3-2.6 4 3.6"/></svg><span>غيّر الغلاف</span>';
+      btn.onclick = function(){ window.pickCover(); };
+      cv.appendChild(btn);
+    }
+    if (ME && ME.cover_url){
+      layer.style.backgroundImage = 'url("' + ME.cover_url + '")';
+      layer.classList.add('on');
+      cv.classList.add('hascv');
+    } else {
+      layer.style.backgroundImage = '';
+      layer.classList.remove('on');
+      cv.classList.remove('hascv');
+    }
+  }
+  function ensureAvatarUI(){
+    var pa = document.querySelector('#s-profile .pactions');
+    if (!pa) return;
+    var old = document.getElementById('av-clear');
+    if (ME && ME.avatar_url){
+      if (!old){
+        var b = document.createElement('div');
+        b.id = 'av-clear'; b.className = 'pact sm'; b.title = 'امسح الصورة';
+        b.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4.5A1.5 1.5 0 0 1 9.5 3h5A1.5 1.5 0 0 1 16 4.5V6M6 6l1 14h10l1-14"/></svg>';
+        b.onclick = function(){ window.clearAvatar(); };
+        pa.appendChild(b);
+      }
+    } else if (old) { old.remove(); }
+  }
+
+  var _rp = window.renderProfile;
+  if (typeof _rp === 'function'){
+    window.renderProfile = function(){
+      _rp.apply(this, arguments);
+      try { ensureCoverUI(); ensureAvatarUI(); } catch(e){ console.error('kc_av ui', e); }
+      try {
+        var pfEl = document.getElementById('pf-av');
+        if (pfEl && ME) {
+          paintAvEl(pfEl, ME);
+          if (!pfEl.querySelector('.cam')) pfEl.insertAdjacentHTML('beforeend', '<span class="cam">' + (typeof CAMSVG !== 'undefined' ? CAMSVG : '') + '</span>');
+        }
+      } catch(e){ console.error('kc_av av', e); }
+    };
+  }
+
+  var css = '\n#s-profile .cover{height:138px}\n#s-profile .cover #cv-img{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .2s ease}\n#s-profile .cover #cv-img.on{opacity:1}\n#s-profile .cover .cvbtn{position:absolute;bottom:10px;left:14px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.42);color:#fff;font-family:inherit;font-size:10.5px;font-weight:700;padding:6px 10px;border-radius:11px;backdrop-filter:blur(6px);cursor:pointer;z-index:3}\n#s-profile .cover.hascv:after{display:none}\n#s-profile .cover .back{z-index:4}\n';
+  var st = document.createElement('style'); st.id = 'kcavcss'; st.textContent = css; document.head.appendChild(st);
+
+  try { if (typeof renderProfile === 'function') renderProfile(); } catch(e){}
+  window.__kcav = { ready: true, avatar: doAvatar, cover: doCover, clearAvatar: window.clearAvatar };
+})();
