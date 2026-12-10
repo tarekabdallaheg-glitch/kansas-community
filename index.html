@@ -1006,7 +1006,7 @@ function renderTrain(){
 }
 
 function openTrack(id){ renderTrack(id); go('s-track'); }
-function renderTrack(id){ window.__kctid=id;
+function renderTrack(id){
   const t = TRACKS.find(x=>x.id===id), d=PROG[id]||0, l=t.lessons.length, pc=Math.round(d/l*100);
   let rows = t.lessons.map((ls,i)=>{
     const ok = i<d, now = i===d;
@@ -1039,7 +1039,7 @@ function renderLesson(tid, idx){
   const pts = ls.p.map(x=>'<div><span class="bd"></span><span>'+x+'</span></div>').join('');
   const qs = ls.q.map((q,qi)=>{
     const opts = q.o.map((o,oi)=>{
-      const sel = false;
+      const sel = qi===0 && oi===q.a;
       return '<div class="opt '+(sel?'on':'')+'"><span class="k">'+['أ','ب','ج'][oi]+'</span>'+o+(sel?' <span style="margin-inline-start:auto">✓</span>':'')+'</div>';
     }).join('');
     return '<div class="qblock"><div class="row" style="justify-content:space-between;margin-bottom:8px">'
@@ -1367,8 +1367,7 @@ async function publish(){
   if (body.length < 2) { toast('اكتب حاجة الأول'); return; }
   const { error } = await sb.from('kc_posts').insert({ author: ME.id, body: body, kind: 'post' });
   if (error) { console.error(error); toast('مش عارف ينشر — جرّب تاني'); return; }
-  el.value = '';
-  await notifyMentions(body);
+  el.value = ''; await refreshPosts(); await notifyMentions(body);
   toast('اتنشر على الحائط');
   buzz();
 }
@@ -2030,7 +2029,7 @@ if(document.readyState==='complete'||document.readyState==='interactive') setTim
 })();
 </script><script id="kcbuild">
 (function(){
-var BUILD = '2026-12-10e';
+var BUILD = '2026-12-10f';
 function show(){
   if(document.getElementById('kcbanner')) return;
   var b=document.createElement('div');
