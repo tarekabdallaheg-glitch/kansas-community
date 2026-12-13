@@ -451,8 +451,7 @@ async function doLogin(){
   try {
     const { data: r, error: re } = await sb.rpc('kc_roster_check', { p_username: u });
     if (re) throw re;
-    if (!r || !r.exists) { showErr('loginerr', 'الاسم ده مش موجود. اطلب من مستر طارق.'); return; }
-    if (!r.claimed) {
+    if (r && r.exists && !r.claimed) {
       PENDING_USER = r;
       if (!PENDING_USER.username) PENDING_USER.username = u;
       document.getElementById('sp-name').textContent = r.name;
@@ -461,7 +460,7 @@ async function doLogin(){
     }
     if (!p) { showErr('loginerr', 'اكتب الباسورد'); return; }
     const { error } = await sb.auth.signInWithPassword({ email: u + '@' + EMAIL_DOMAIN, password: p });
-    if (error) { showErr('loginerr', 'الباسورد غلط. جرّب تاني أو اطلب من مستر طارق.'); return; }
+    if (error) { showErr('loginerr', 'الاسم أو الباسورد غلط. جرّب تاني أو اطلب من مستر طارق.'); return; }
     await afterAuth();
   } catch (e) {
     showErr('loginerr', 'مش عارفين ندخلك دلوقتي. جرّب تاني.');
