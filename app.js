@@ -1882,7 +1882,7 @@ document.addEventListener('visibilitychange', function(){ if(!document.hidden) c
     var box = document.getElementById('memList'); if(!box) return;
     box.innerHTML = '<div class="memrow"><div class="memg"><div class="memname">بنحمّل…</div></div></div>';
     var br = await sb.from('kc_branches').select('code,name').limit(1);
-    var code = (br.data && br.data[0] && br.data[0].code) || '482194';
+    var code = (br.data && br.data[0] && br.data[0].code) || '';
     window.KC_CODE = code;
     var cb = document.getElementById('memCode');
     if(cb) cb.innerHTML = '<div class="codelab">كود الفرع</div><div class="codesub">شاركه مع فريقك عشان يسجلوا</div>' +
@@ -1906,7 +1906,8 @@ document.addEventListener('visibilitychange', function(){ if(!document.hidden) c
   }
   window.openMembers = function(){ renderMembers(); go('s-members'); };
   window.kcCopyCode = function(){
-    var c = window.KC_CODE || '482194';
+    var c = window.KC_CODE || '';
+    if(!c){ toast('الكود مش محمّل — جرّب تاني'); return; }
     try{ navigator.clipboard.writeText(c); toast('اتنسخ: ' + c); }catch(e){ toast(c); }
   };
   window.kcMemberSet = async function(id, st){
