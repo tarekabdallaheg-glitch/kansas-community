@@ -291,6 +291,24 @@
   <div class="v2bar"><button class="v2big" id="su-btn" onclick="doSignup()">إنشاء حساب</button><button class="v2big gray" onclick="go('s-login')">عندي حساب — دخول</button></div>
 </section>
 
+<!-- ===== pending approval ===== -->
+<section class="screen" id="s-pending">
+  <div class="pin">
+    <div class="brand">
+      <div class="mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg></div>
+      <div><div class="b1" style="font-size:16px">Kansas Community</div><div class="b2">مجتمع كانساس · زهراء المعادي</div></div>
+    </div>
+    <div class="mid">
+      <h1>حسابك مستني موافقة</h1>
+      <p>حسابك اتسجل باسمك، ومحتاج موافقة مستر طارق قبل ما يفتح. بعد الموافقة ادخل بنفس اسم المستخدم والباسورد.</p>
+    </div>
+    <div style="position:relative;z-index:2;margin-top:18px">
+      <button class="loginbtn" onclick="kcPendingRetry()">جرّب تدخل تاني</button>
+      <div class="foot" style="margin-top:14px">لو الموافقة اتأخرت، كلم مستر طارق</div>
+    </div>
+  </div>
+</section>
+
 <!-- ===== members ===== -->
 <section class="screen" id="s-members">
   <div class="v2top"><span class="t">الأعضاء</span><span class="x" id="memCount">—</span></div>

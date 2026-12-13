@@ -334,7 +334,7 @@ function paintAvEl(el, p){
 function closeOvl(){ const o = document.getElementById('ovl'); if (o) { o.classList.remove('on'); o.innerHTML = ''; } }
 
 /* ---------- routing ---------- */
-const SCREENS = ['s-boot','s-login','s-setpass','s-feed','s-profile','s-user','s-tasks','s-levels','s-notif','s-msg','s-settings','s-ach','s-train','s-track','s-lesson'];
+const SCREENS = ['s-boot','s-login','s-setpass','s-pending','s-feed','s-profile','s-user','s-tasks','s-levels','s-notif','s-msg','s-settings','s-ach','s-train','s-track','s-lesson'];
 function go(id){
   try { kcNavGo(id); } catch (e) {}
   SCREENS.forEach(s => { const el = document.getElementById(s); if (el) el.classList.remove('on'); });
@@ -343,7 +343,7 @@ function go(id){
   if (typeof scheduleNorm === 'function') scheduleNorm();
   if (id !== 's-boot') { var _b=document.getElementById('s-boot'); if(_b) _b.classList.remove('on'); }
   const tb = document.getElementById('tabbar');
-  const noTab = ['s-boot','s-login','s-setpass','s-signup'].includes(id);
+  const noTab = ['s-boot','s-login','s-setpass','s-signup','s-pending'].includes(id);
   tb.style.display = noTab ? 'none' : 'flex';
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.go === id));
   closeOvl();
@@ -417,6 +417,11 @@ async function afterAuth(){
     try { await sb.auth.signOut(); } catch (e) {}
     showErr('loginerr', 'الحساب ده مش متسجل في القايمة. اطلب من مستر طارق.');
     go('s-login');
+    return;
+  }
+  if (String(pr.data.status || 'active') === 'pending') {
+    try { await sb.auth.signOut(); } catch (e) {}
+    go('s-pending');
     return;
   }
   ME = pr.data;
@@ -1897,10 +1902,12 @@ document.addEventListener('visibilitychange', function(){ if(!document.hidden) c
         '<div class="memg"><div class="memname">' + esc(p.name) + '</div>' +
         '<div class="memsub">انضم ' + ago(p.created_at) + '</div>' +
         (p.zone ? '<span class="memtag">' + esc(p.zone) + '</span>' : '') +
-        (st === 'paused' ? '<span class="memtag paused">موقوف</span>' : '') + '</div>' +
-        '<div class="memact">' + (st === 'paused'
-          ? '<button class="smbtn" onclick="kcMemberSet(\'' + p.id + '\',\'active\')">تشغيل</button>'
-          : '<button class="smbtn" onclick="kcMemberSet(\'' + p.id + '\',\'paused\')">إيقاف</button>') +
+        (st === 'paused' ? '<span class="memtag paused">موقوف</span>' : (st === 'pending' ? '<span class="memtag paused">مستني موافقة</span>' : '')) + '</div>' +
+        '<div class="memact">' + (st === 'pending'
+          ? '<button class="smbtn" onclick="kcMemberSet(\'' + p.id + '\',\'active\')">موافقة</button>'
+          : (st === 'paused'
+            ? '<button class="smbtn" onclick="kcMemberSet(\'' + p.id + '\',\'active\')">تشغيل</button>'
+            : '<button class="smbtn" onclick="kcMemberSet(\'' + p.id + '\',\'paused\')">إيقاف</button>')) +
         '<button class="smbtn d" onclick="kcMemberDel(\'' + p.id + '\')">حذف</button></div></div>';
     }).join('');
   }
@@ -1910,6 +1917,7 @@ document.addEventListener('visibilitychange', function(){ if(!document.hidden) c
     if(!c){ toast('الكود مش محمّل — جرّب تاني'); return; }
     try{ navigator.clipboard.writeText(c); toast('اتنسخ: ' + c); }catch(e){ toast(c); }
   };
+  window.kcPendingRetry = function(){ go('s-login'); };
   window.kcMemberSet = async function(id, st){
     var r = await sb.rpc('kc_member_set', { p_id: id, p_status: st });
     if(r.error || !r.data || !r.data.ok){ toast('مش عارفين نعدّل — جرّب تاني'); return; }
